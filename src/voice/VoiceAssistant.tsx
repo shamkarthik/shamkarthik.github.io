@@ -26,14 +26,20 @@ function scrollToSection(section: string) {
   })
 }
 
-function VoiceIcon() {
+function VoiceIcon({ size = 18 }: { size?: number }) {
   return (
     <span className="voice-icon" aria-hidden="true">
-      <svg viewBox="0 0 18 18" width="16" height="16" fill="none">
-        <rect x="1" y="7" width="2.2" height="4" rx="1.1" fill="currentColor" />
-        <rect x="4.8" y="4.5" width="2.2" height="9" rx="1.1" fill="currentColor" />
-        <rect x="8.6" y="2.5" width="2.2" height="13" rx="1.1" fill="currentColor" />
-        <rect x="12.4" y="5.5" width="2.2" height="7" rx="1.1" fill="currentColor" />
+      <svg className="voice-mark" viewBox="0 0 24 24" width={size} height={size} fill="none">
+        <circle className="mark-ring" cx="12" cy="12" r="9.4" stroke="currentColor" strokeWidth="1" strokeOpacity="0.32" />
+        <path
+          className="mark-wave"
+          d="M5.4 12.4h2.1l1.5-3.9 2.3 7.4 1.9-5.2 1.2 1.7h2.8"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle className="mark-dot" cx="17.2" cy="12.4" r="1.5" fill="currentColor" />
       </svg>
     </span>
   )
@@ -160,8 +166,13 @@ export default function VoiceLauncher() {
           <div className="voice-panel" role="dialog" aria-label="Voice assistant">
             <div className="voice-head">
               <span className="voice-title">
-                <VoiceIcon />
-                Voice guide
+                <span className={`voice-avatar ${live ? "is-live" : ""}`}>
+                  <VoiceIcon size={24} />
+                </span>
+                <span className="voice-name">
+                  Voice guide
+                  <span className="voice-sub">{configured ? "Gemini Live" : "Not configured"}</span>
+                </span>
               </span>
               <span className="voice-controls">
                 <span className="voice-state">{label[status]}</span>

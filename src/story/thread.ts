@@ -289,24 +289,43 @@ export class ThreadRenderer {
     copper.addColorStop(0, rgba(COPPER, 0.04))
     copper.addColorStop(0.55, rgba(COPPER, 0.34))
     copper.addColorStop(1, rgba(COPPER, 0.95))
-    ctx.save()
-    ctx.globalAlpha = base
-    ctx.strokeStyle = copper
-    ctx.lineWidth = 1.5
-    ctx.lineCap = "round"
-    ctx.beginPath()
-    firstPoint = true
-    for (let u = uTop; u <= camera; u += step) {
-      const x = pathX(u)
-      const y = pathY(u)
-      if (firstPoint) {
-        ctx.moveTo(x, y)
-        firstPoint = false
-      } else {
-        ctx.lineTo(x, y)
-      }
+
+    /* a live wire: the travelled path crackles, the rest stays quiet */
+    const flicker = staticFrame ? 1 : 0.84 + 0.16 * Math.sin(t * 2.7)
+    const crackle = (u: number) => {
+      const gate = Math.max(0, 1 - Math.abs(u - camera) / 1.9)
+      return Math.sin(u * 41 + t * 8.6) * 1.5 * gate * gate
     }
-    ctx.stroke()
+    const wireOffset = staticFrame ? () => 0 : crackle
+    const trace = (from: number, to: number) => {
+      ctx.beginPath()
+      let first = true
+      for (let u = from; u <= to; u += step) {
+        const x = pathX(u) + wireOffset(u)
+        const y = pathY(u)
+        if (first) {
+          ctx.moveTo(x, y)
+          first = false
+        } else {
+          ctx.lineTo(x, y)
+        }
+      }
+      ctx.stroke()
+    }
+
+    ctx.save()
+    ctx.globalAlpha = base * flicker
+    ctx.lineCap = "round"
+    ctx.lineJoin = "round"
+    ctx.strokeStyle = rgba(COPPER, 0.07)
+    ctx.lineWidth = 5
+    trace(uTop, camera)
+    ctx.strokeStyle = rgba(COPPER, 0.22)
+    ctx.lineWidth = 2.4
+    trace(uTop, camera)
+    ctx.strokeStyle = copper
+    ctx.lineWidth = 1.3
+    trace(uTop, camera)
     ctx.restore()
 
     /* scenes riding the thread */
@@ -364,29 +383,56 @@ export class ThreadRenderer {
 
     if (!staticFrame) {
       for (let k = 0; k < 3; k++) {
-        const f = (t * 0.075 + k / 3) % 1
-        const u = camera - f * 2.4
-        const y = pathY(u)
-        if (y < -20) continue
-        ctx.fillStyle = rgba(COPPER, Math.sin(f * Math.PI) * 0.85)
+        const f = (t * 0.085 + k / 3) % 1
+        const u = camera - f * 2.6
+        const env = Math.sin(f * Math.PI) ** 1.4
+        if (env < 0.02) continue
+        const sx = pathX(u) + crackle(u)
+        const sy = pathY(u)
+        if (sy < -30 || sy > h + 30) continue
+
+        /* short comet tail riding the wire */
+        ctx.strokeStyle = rgba(PAPER, 0.6 * env)
+        ctx.lineWidth = 1.6
         ctx.beginPath()
-        ctx.arc(pathX(u), y, 1.8, 0, TAU)
+        ctx.moveTo(sx, sy)
+        const u2 = u + 0.09
+        ctx.lineTo(pathX(u2) + crackle(u2), pathY(u2))
+        ctx.stroke()
+
+        const sparkGlow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 11)
+        sparkGlow.addColorStop(0, rgba(COPPER, 0.5 * env))
+        sparkGlow.addColorStop(1, rgba(COPPER, 0))
+        ctx.fillStyle = sparkGlow
+        ctx.beginPath()
+        ctx.arc(sx, sy, 11, 0, TAU)
+        ctx.fill()
+        ctx.fillStyle = rgba(PAPER, 0.9 * env)
+        ctx.beginPath()
+        ctx.arc(sx, sy, 1.5, 0, TAU)
         ctx.fill()
       }
     }
 
     const hx = pathX(camera)
-    const glow = ctx.createRadialGradient(hx, anchorY, 0, hx, anchorY, 26)
-    glow.addColorStop(0, rgba(COPPER, 0.26))
+    const headPulse = staticFrame ? 0 : Math.sin(t * 3.4)
+    const glowR = 25 + headPulse * 4
+    const glow = ctx.createRadialGradient(hx, anchorY, 0, hx, anchorY, glowR)
+    glow.addColorStop(0, rgba(COPPER, 0.3))
+    glow.addColorStop(0.45, rgba(COPPER, 0.1))
     glow.addColorStop(1, rgba(COPPER, 0))
     ctx.fillStyle = glow
     ctx.beginPath()
-    ctx.arc(hx, anchorY, 26, 0, TAU)
+    ctx.arc(hx, anchorY, glowR, 0, TAU)
     ctx.fill()
-    ctx.strokeStyle = rgba(COPPER, 0.6)
+    ctx.strokeStyle = rgba(COPPER, 0.55)
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.arc(hx, anchorY, 5, 0, TAU)
+    ctx.stroke()
+    ctx.strokeStyle = rgba(COPPER, 0.18)
+    ctx.beginPath()
+    ctx.arc(hx, anchorY, 9 + headPulse * 1.2, 0, TAU)
     ctx.stroke()
     ctx.fillStyle = rgba(PAPER, 0.95)
     ctx.beginPath()
