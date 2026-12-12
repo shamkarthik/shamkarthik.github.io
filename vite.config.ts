@@ -10,6 +10,9 @@ export default defineConfig({
     tailwindcss(),
   ],
   base: "/",
+  preview: {
+    allowedHosts: true,
+  },
   build: {
     target: "es2022",
     cssCodeSplit: true,
