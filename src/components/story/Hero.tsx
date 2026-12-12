@@ -68,13 +68,13 @@ export default function Hero() {
             <picture>
               <source
                 type="image/webp"
-                srcSet="/photo-full-373.webp 373w, /photo-full-746.webp 746w"
+                srcSet="/photo-full.webp 430w, /photo-full-2x.webp 860w"
                 sizes="(min-width: 960px) 260px, 60vw"
               />
               <img
-                src="/photo-full-373.png"
-                width={373}
-                height={1168}
+                src="/photo-full.png"
+                width={430}
+                height={880}
                 alt="Portrait of Sham Karthik S"
                 fetchPriority="high"
                 decoding="async"
