@@ -39,8 +39,8 @@
   --color-ink-2: #0b0d11;
   --color-ink-3: #10131a;
   --color-paper: #f1ece2;
-  --color-paper-dim: #b3ada2;
-  --color-paper-faint: #969085;
+  --color-paper-dim: #c7c1b5;
+  --color-paper-faint: #aba59a;
   --color-copper: #d18a56;
   --color-copper-strong: #e6a274;
   --color-live: #7ee0a8;
@@ -56,8 +56,8 @@
   --bg-hover: #10131a;
   --border-color: rgba(241, 236, 226, 0.1);
   --text-primary: #f1ece2;
-  --text-secondary: #b3ada2;
-  --text-muted: #969085;
+  --text-secondary: #c7c1b5;
+  --text-muted: #aba59a;
   --color-neon-blue: #d18a56;
   --color-neon-purple: #d18a56;
   --color-neon-green: #7ee0a8;

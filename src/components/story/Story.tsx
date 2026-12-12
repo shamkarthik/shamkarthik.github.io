@@ -39,37 +39,41 @@ export default function Story() {
       <div className="act-mobile" aria-hidden={!inStory}>
         {inStory && (
           <div className="act-mobile-card" key={chapter.id}>
-            <p className="act-kicker">
-              <span className="k-number">{chapter.number}</span>
-              <span className="k-rule" aria-hidden="true" />
-              <span className="k-label">{chapter.label}</span>
-            </p>
+            <div className="act-mobile-head">
+              <p className="act-kicker">
+                <span className="k-number">{chapter.number}</span>
+                <span className="k-rule" aria-hidden="true" />
+                <span className="k-label">{chapter.label}</span>
+              </p>
 
-            <h2 className="act-title">
-              {chapter.headline.pre}
-              <em>{chapter.headline.em}</em>
-              {chapter.headline.post}
-            </h2>
+              <h2 className="act-title">
+                {chapter.headline.pre}
+                <em>{chapter.headline.em}</em>
+                {chapter.headline.post}
+              </h2>
+            </div>
 
             <p className="act-body">{chapter.body}</p>
 
-            <dl className="act-stats">
-              {chapter.stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt>{stat.value}</dt>
-                  <dd>{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="act-mobile-foot">
+              <dl className="act-stats">
+                {chapter.stats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt>{stat.value}</dt>
+                    <dd>{stat.label}</dd>
+                  </div>
+                ))}
+              </dl>
 
-            <ul className="act-mobile-projects">
-              {chapter.projects.slice(0, 2).map((project) => (
-                <li key={project.name}>
-                  <p className="act-project-name">{project.name}</p>
-                  <p>{project.summary}</p>
-                </li>
-              ))}
-            </ul>
+              <ul className="act-mobile-projects">
+                {chapter.projects.slice(0, 2).map((project) => (
+                  <li key={project.name}>
+                    <p className="act-project-name">{project.name}</p>
+                    <p>{project.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </div>
