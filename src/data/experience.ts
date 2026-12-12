@@ -3,6 +3,10 @@ export interface Experience {
   company: string
   period: string
   location: string
+  titles: {
+    title: string
+    period: string
+  }[]
   projects: {
     name: string
     tech: string[]
@@ -15,7 +19,12 @@ export const experiences: Experience[] = [
     role: "Senior AI/ML Engineer",
     company: "Tiger Analytics",
     period: "Jan 2023 — Present",
-    location: "Chennai, India",
+    location: "Chennai, India · Hybrid",
+    titles: [
+      { title: "Senior AI/ML Engineer", period: "Jan 2026 — Present" },
+      { title: "Machine Learning Engineer", period: "Jan 2024 — Mar 2026" },
+      { title: "Senior Analyst", period: "Jan 2023 — Dec 2023" },
+    ],
     projects: [
       {
         name: "AIGronomist",
@@ -69,8 +78,12 @@ export const experiences: Experience[] = [
   {
     role: "Software Engineer",
     company: "Hexaware Technologies",
-    period: "Jan 2021 — Jan 2023",
+    period: "2021 — Jan 2023",
     location: "Chennai, India",
+    titles: [
+      { title: "Software Engineer", period: "Jan 2022 — Jan 2023" },
+      { title: "Associate Software Engineer", period: "2021 — Jan 2022" },
+    ],
     projects: [
       {
         name: "RapidX",

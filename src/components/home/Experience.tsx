@@ -25,6 +25,14 @@ export default function Experience() {
               <p className="exp-period">
                 {experience.period} · {experience.location}
               </p>
+              <ol className="exp-ladder" aria-label={`Roles at ${experience.company}`}>
+                {experience.titles.map((title) => (
+                  <li key={`${title.title}-${title.period}`}>
+                    <span className="exp-ladder-title">{title.title}</span>
+                    <span className="exp-ladder-period">{title.period}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
             <div className="exp-projects">
               {experience.projects.map((project) => (

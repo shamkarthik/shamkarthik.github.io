@@ -62,27 +62,25 @@ export default function Hero() {
         </div>
 
         <figure className="hero-portrait">
-          <div className="portrait-frame">
+          <div className="portrait-plate">
+            <span className="portrait-ring" aria-hidden="true" />
+            <span className="portrait-beam" aria-hidden="true" />
             <picture>
               <source
                 type="image/webp"
-                srcSet="/photo-480.webp 480w, /photo-960.webp 960w"
-                sizes="(min-width: 960px) 340px, 80vw"
+                srcSet="/photo-cutout-384.webp 384w, /photo-cutout-768.webp 768w"
+                sizes="(min-width: 960px) 360px, 80vw"
               />
               <img
-                src="/photo-480.jpg"
-                width={480}
-                height={860}
+                src="/photo-cutout-384.png"
+                width={768}
+                height={1210}
                 alt="Portrait of Sham Karthik S"
                 fetchPriority="high"
                 decoding="async"
               />
             </picture>
           </div>
-          <span className="portrait-corner tl" aria-hidden="true" />
-          <span className="portrait-corner tr" aria-hidden="true" />
-          <span className="portrait-corner bl" aria-hidden="true" />
-          <span className="portrait-corner br" aria-hidden="true" />
           <figcaption className="portrait-caption">
             <span>Sham Karthik S · AI/ML</span>
             <span>13.08° N, 80.27° E</span>

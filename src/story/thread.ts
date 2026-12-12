@@ -32,9 +32,13 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 /**
- * One fixed canvas, one rAF loop, one signal line. Scenes are cheap 2D drawings
- * that fade in per chapter. Everything is gated: no work while off-screen,
- * no work while the tab is hidden, a single static frame for reduced motion.
+ * One fixed canvas, one rAF loop, one continuous signal line.
+ *
+ * The five chapter scenes sit as stations on a single vertical thread. Scroll
+ * pans a virtual "camera" down that thread, so the line and the scenes move
+ * together instead of fading in and out independently. Everything is gated:
+ * no work while off-screen, no work while the tab is hidden, one static frame
+ * for reduced motion.
  */
 export class ThreadRenderer {
   private ctx: CanvasRenderingContext2D
@@ -42,8 +46,9 @@ export class ThreadRenderer {
   private w = 0
   private h = 0
   private tracks: Track[] = []
-  private index = 0
-  private progress = 0
+  private progresses: number[] = []
+  private camera = 0
+  private targetCamera = 0
   private alpha = 0
   private targetAlpha = 0
   private scrollY = 0
@@ -55,7 +60,6 @@ export class ThreadRenderer {
   private inView = false
   private io: IntersectionObserver | null = null
   private resizeObserver: ResizeObserver | null = null
-  private railGradient: CanvasGradient | null = null
   private onActChange?: (index: number) => void
   private lastReported = -1
 
@@ -72,10 +76,13 @@ export class ThreadRenderer {
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.measure()
     this.resize()
-    this.io = new IntersectionObserver((entries) => {
-      this.inView = entries.some((e) => e.isIntersecting)
-      this.inView ? this.play() : this.pause()
-    }, { rootMargin: "240px 0px" })
+    this.io = new IntersectionObserver(
+      (entries) => {
+        this.inView = entries.some((e) => e.isIntersecting)
+        this.inView ? this.play() : this.pause()
+      },
+      { rootMargin: "240px 0px" },
+    )
     this.io.observe(story)
     this.resizeObserver = new ResizeObserver(() => this.measure())
     this.resizeObserver.observe(story)
@@ -106,6 +113,8 @@ export class ThreadRenderer {
     this.scrollY = window.scrollY
     if (this.reduced) {
       this.compute()
+      this.camera = this.targetCamera
+      this.alpha = this.targetAlpha
       this.draw(true)
       return
     }
@@ -138,12 +147,6 @@ export class ThreadRenderer {
     this.canvas.style.width = `${this.w}px`
     this.canvas.style.height = `${this.h}px`
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
-    const g = this.ctx.createLinearGradient(0, 0, 0, this.h)
-    g.addColorStop(0, rgba(PAPER, 0))
-    g.addColorStop(0.18, rgba(PAPER, 0.055))
-    g.addColorStop(0.82, rgba(PAPER, 0.055))
-    g.addColorStop(1, rgba(PAPER, 0))
-    this.railGradient = g
   }
 
   private play() {
@@ -166,6 +169,10 @@ export class ThreadRenderer {
     this.time += dt
     this.scrollY = window.scrollY
     this.compute()
+    const cameraEase = 1 - Math.exp(-dt * 15)
+    const alphaEase = 1 - Math.exp(-dt * 11)
+    this.camera += (this.targetCamera - this.camera) * cameraEase
+    this.alpha += (this.targetAlpha - this.alpha) * alphaEase
     this.draw()
     if (!this.reduced) this.raf = requestAnimationFrame(this.frame)
   }
@@ -173,29 +180,54 @@ export class ThreadRenderer {
   private compute() {
     const y = this.scrollY
     const vh = this.h
-    let found = -1
-    let progress = 0
-    for (let i = 0; i < this.tracks.length; i++) {
-      const track = this.tracks[i]
-      const pad = vh * 0.5
-      if (y >= track.start - pad && y <= track.end + pad) {
-        found = i
-        progress = clamp01((y - track.start) / Math.max(1, track.end - track.start))
-        break
-      }
+    const tracks = this.tracks
+    const n = tracks.length
+
+    this.progresses = tracks.map((track) =>
+      clamp01((y - track.start) / Math.max(1, track.end - track.start)),
+    )
+
+    if (n === 0) {
+      this.targetAlpha = 0
+      this.targetCamera = 0
+      return
     }
-    this.targetAlpha = found >= 0 ? 1 : 0
-    this.alpha += (this.targetAlpha - this.alpha) * (this.reduced ? 1 : 0.16)
-    if (found >= 0 && found !== this.index) this.index = found
-    if (found >= 0) this.progress = progress
-    if (this.index !== this.lastReported && this.alpha > 0.2) {
-      this.lastReported = this.index
-      this.onActChange?.(this.index)
+
+    const first = tracks[0].start
+    const lastEnd = tracks[n - 1].end
+    const span = Math.max(1, lastEnd - first)
+
+    const fadeIn = clamp01((y - (first - vh * 0.9)) / (vh * 0.9))
+    const fadeOut = clamp01((lastEnd + vh * 0.45 - y) / (vh * 0.45))
+    this.targetAlpha = fadeIn * fadeOut
+
+    const g = clamp01((y - first) / span)
+    if (n === 1) {
+      this.targetCamera = 0
+    } else {
+      const centers = tracks.map((track) => ((track.start + track.end) / 2 - first) / span)
+      let camera = 0
+      if (g >= centers[n - 1]) {
+        camera = n - 1
+      } else if (g > centers[0]) {
+        let i = 0
+        while (i < n - 2 && g > centers[i + 1]) i++
+        const f = (g - centers[i]) / Math.max(1e-4, centers[i + 1] - centers[i])
+        camera = i + smooth(clamp01(f))
+      }
+      this.targetCamera = camera
+    }
+
+    const idx = Math.round(this.targetCamera)
+    if (idx !== this.lastReported && this.targetAlpha > 0.2) {
+      this.lastReported = idx
+      this.onActChange?.(idx)
     }
   }
 
   private renderStatic() {
     this.compute()
+    this.camera = this.targetCamera
     this.alpha = this.targetAlpha
     this.draw(true)
   }
@@ -203,61 +235,167 @@ export class ThreadRenderer {
   private draw(staticFrame = false) {
     const { ctx, w, h } = this
     ctx.clearRect(0, 0, w, h)
-    if (this.alpha < 0.015) return
+    if (this.alpha < 0.012 || this.tracks.length === 0) return
 
-    const cx = this.mobile ? w * 0.5 : w * 0.715
-    const cy = this.mobile ? h * 0.33 : h * 0.5
-    const radius = this.mobile
-      ? Math.min(w * 0.36, h * 0.2)
-      : Math.min(w * 0.185, h * 0.3)
+    const n = this.tracks.length
+    const mobile = this.mobile
+    const spacing = h * (mobile ? 0.5 : 0.66)
+    const cx = mobile ? w * 0.5 : w * 0.72
+    const anchorY = mobile ? h * 0.3 : h * 0.5
+    const amp = mobile ? w * 0.06 : w * 0.038
     const t = staticFrame ? 0 : this.time
-    const lower = this.mobile ? 0.42 : 0.9
-    const base = this.alpha * lower
-    const p = smooth(this.progress)
+    const base = this.alpha
+    const camera = this.camera
+    const pathX = (u: number) => cx + Math.sin(u * 1.55) * amp
+    const pathY = (u: number) => anchorY + (u - camera) * spacing
 
-    this.drawRail(cx, h, base, p)
+    /* ambient dust — cheap parallax depth */
+    ctx.save()
+    for (let i = 0; i < 12; i++) {
+      const seed = i * 127.1
+      const x = (Math.sin(seed) * 0.5 + 0.5) * w
+      const drift = (((i * 137 + camera * spacing * 0.28) % (h + 160)) + h + 160) % (h + 160)
+      const y = drift - 80
+      const a = (0.028 + ((i * 37) % 10) / 340) * base
+      ctx.fillStyle = rgba(PAPER, a)
+      ctx.fillRect(x, y, 1.3, 1.3)
+    }
+    ctx.restore()
+
+    /* the thread: untravelled path first, then the copper signal behind the head */
+    const uTop = camera - anchorY / spacing - 0.8
+    const uBottom = camera + (h - anchorY) / spacing + 0.8
+    const step = 0.05
+
+    ctx.save()
+    ctx.strokeStyle = rgba(PAPER, 0.1 * base)
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    let firstPoint = true
+    for (let u = uTop; u <= uBottom; u += step) {
+      const x = pathX(u)
+      const y = pathY(u)
+      if (firstPoint) {
+        ctx.moveTo(x, y)
+        firstPoint = false
+      } else {
+        ctx.lineTo(x, y)
+      }
+    }
+    ctx.stroke()
+    ctx.restore()
+
+    const copper = ctx.createLinearGradient(0, Math.max(0, anchorY - spacing * 2.8), 0, anchorY)
+    copper.addColorStop(0, rgba(COPPER, 0.04))
+    copper.addColorStop(0.55, rgba(COPPER, 0.34))
+    copper.addColorStop(1, rgba(COPPER, 0.95))
     ctx.save()
     ctx.globalAlpha = base
-    switch (this.index) {
-      case 0:
-        this.drawSense(cx, cy, radius, p)
-        break
-      case 1:
-        this.drawThink(cx, cy, radius, p, t)
-        break
-      case 2:
-        this.drawBuild(cx, cy, radius, p)
-        break
-      case 3:
-        this.drawShip(cx, cy, radius, p, t)
-        break
-      default:
-        this.drawNow(cx, cy, radius, p, t)
+    ctx.strokeStyle = copper
+    ctx.lineWidth = 1.5
+    ctx.lineCap = "round"
+    ctx.beginPath()
+    firstPoint = true
+    for (let u = uTop; u <= camera; u += step) {
+      const x = pathX(u)
+      const y = pathY(u)
+      if (firstPoint) {
+        ctx.moveTo(x, y)
+        firstPoint = false
+      } else {
+        ctx.lineTo(x, y)
+      }
     }
+    ctx.stroke()
     ctx.restore()
-  }
 
-  private drawRail(cx: number, h: number, alpha: number, p: number) {
-    const { ctx } = this
+    /* scenes riding the thread */
+    const radius = mobile
+      ? Math.min(w * 0.36, h * 0.19)
+      : Math.min(w * 0.185, h * 0.29)
+    const sceneBase = base * (mobile ? 0.72 : 1)
+
+    for (let i = 0; i < n; i++) {
+      const dist = Math.abs(i - camera)
+      const fade = smooth(clamp01(1 - dist / 1.08))
+      if (fade < 0.015) continue
+      const sx = pathX(i)
+      const sy = pathY(i)
+      const p = this.progresses[i] ?? 0
+      const r = radius * (0.93 + 0.07 * fade)
+      const a = sceneBase * fade
+
+      switch (i) {
+        case 0:
+          this.drawSense(sx, sy, r, p, a)
+          break
+        case 1:
+          this.drawThink(sx, sy, r, p, t, a)
+          break
+        case 2:
+          this.drawBuild(sx, sy, r, p, a)
+          break
+        case 3:
+          this.drawShip(sx, sy, r, p, t, a)
+          break
+        default:
+          this.drawNow(sx, sy, r, p, t, a)
+      }
+    }
+
+    /* station nodes + pulses + head */
     ctx.save()
-    ctx.globalAlpha = alpha * 0.9
-    if (this.railGradient) {
-      ctx.fillStyle = this.railGradient
-      ctx.fillRect(cx - 0.5, 0, 1, h)
+    ctx.globalAlpha = base
+    for (let i = 0; i < n; i++) {
+      if (Math.abs(i - camera) > 2.5) continue
+      const x = pathX(i)
+      const y = pathY(i)
+      const lit = camera >= i - 0.25
+      ctx.strokeStyle = rgba(COPPER, lit ? 0.45 : 0.16)
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.arc(x, y, 5.5, 0, TAU)
+      ctx.stroke()
+      ctx.fillStyle = rgba(lit ? COPPER : PAPER, lit ? 0.9 : 0.28)
+      ctx.beginPath()
+      ctx.arc(x, y, 1.7, 0, TAU)
+      ctx.fill()
     }
-    const py = 36 + (h - 72) * p
-    ctx.fillStyle = rgba(COPPER, 0.9)
+
+    if (!staticFrame) {
+      for (let k = 0; k < 3; k++) {
+        const f = (t * 0.075 + k / 3) % 1
+        const u = camera - f * 2.4
+        const y = pathY(u)
+        if (y < -20) continue
+        ctx.fillStyle = rgba(COPPER, Math.sin(f * Math.PI) * 0.85)
+        ctx.beginPath()
+        ctx.arc(pathX(u), y, 1.8, 0, TAU)
+        ctx.fill()
+      }
+    }
+
+    const hx = pathX(camera)
+    const glow = ctx.createRadialGradient(hx, anchorY, 0, hx, anchorY, 26)
+    glow.addColorStop(0, rgba(COPPER, 0.26))
+    glow.addColorStop(1, rgba(COPPER, 0))
+    ctx.fillStyle = glow
     ctx.beginPath()
-    ctx.arc(cx, py, 2.2, 0, TAU)
+    ctx.arc(hx, anchorY, 26, 0, TAU)
     ctx.fill()
-    ctx.fillStyle = rgba(COPPER, 0.12)
+    ctx.strokeStyle = rgba(COPPER, 0.6)
+    ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.arc(cx, py, 12, 0, TAU)
+    ctx.arc(hx, anchorY, 5, 0, TAU)
+    ctx.stroke()
+    ctx.fillStyle = rgba(PAPER, 0.95)
+    ctx.beginPath()
+    ctx.arc(hx, anchorY, 1.9, 0, TAU)
     ctx.fill()
     ctx.restore()
   }
 
-  private drawSense(cx: number, cy: number, r: number, p: number) {
+  private drawSense(cx: number, cy: number, r: number, p: number, a: number) {
     const { ctx } = this
     const fw = r * 2.1
     const fh = r * 1.5
@@ -276,7 +414,7 @@ export class ThreadRenderer {
       ctx.lineTo(ox, oy)
       ctx.lineTo(ox, oy + (sy ? -corner : corner))
     }
-    ctx.globalAlpha = clamp01(p * 1.4)
+    ctx.globalAlpha = a * (0.16 + 0.84 * clamp01(p * 1.4))
     ctx.stroke()
 
     ctx.beginPath()
@@ -300,7 +438,7 @@ export class ThreadRenderer {
     const ew = r * 1.5
     const eh = r * 0.78
     ctx.save()
-    ctx.globalAlpha = clamp01(p * 1.2)
+    ctx.globalAlpha = a * (0.14 + 0.86 * clamp01(p * 1.2))
     ctx.strokeStyle = rgba(PAPER, 0.45)
     ctx.lineWidth = 1.1
     ctx.beginPath()
@@ -324,7 +462,7 @@ export class ThreadRenderer {
     ctx.restore()
   }
 
-  private drawThink(cx: number, cy: number, r: number, p: number, t: number) {
+  private drawThink(cx: number, cy: number, r: number, p: number, t: number, a: number) {
     const { ctx } = this
     const layers = [
       { x: -0.86, ys: [-0.45, 0, 0.45] },
@@ -335,9 +473,9 @@ export class ThreadRenderer {
       layer.ys.map((ny) => ({ x: cx + layer.x * r, y: cy + ny * r, layer: li })),
     )
     const edges: [number, number][] = []
-    for (let a = 0; a < 3; a++) {
+    for (let a0 = 0; a0 < 3; a0++) {
       for (let b = 0; b < 4; b++) {
-        if ((a + b) % 2 === 0 || a === 0) edges.push([a, 3 + b])
+        if ((a0 + b) % 2 === 0 || a0 === 0) edges.push([a0, 3 + b])
       }
     }
     for (let b = 0; b < 4; b++) {
@@ -350,25 +488,26 @@ export class ThreadRenderer {
     ctx.strokeStyle = rgba(PAPER, 0.13)
     ctx.lineWidth = 1
     ctx.beginPath()
-    for (const [a, b] of edges) {
-      ctx.moveTo(nodes[a].x, nodes[a].y)
-      ctx.lineTo(nodes[b].x, nodes[b].y)
+    for (const [ea, eb] of edges) {
+      ctx.moveTo(nodes[ea].x, nodes[ea].y)
+      ctx.lineTo(nodes[eb].x, nodes[eb].y)
     }
-    ctx.globalAlpha = clamp01(p * 1.6)
+    ctx.globalAlpha = a * (0.22 + 0.78 * clamp01(p * 1.6))
     ctx.stroke()
 
+    ctx.globalAlpha = a
     const lit = p * 1.25
-    nodes.forEach((n, i) => {
+    nodes.forEach((node, i) => {
       const local = clamp01((lit - i / nodes.length) * 5)
       const pulse = 0.55 + 0.45 * Math.sin(t * 1.6 + i * 1.7)
       ctx.fillStyle = rgba(COPPER, 0.25 + 0.6 * local * pulse)
       ctx.beginPath()
-      ctx.arc(n.x, n.y, 1.8 + local * 1.4, 0, TAU)
+      ctx.arc(node.x, node.y, 1.8 + local * 1.4, 0, TAU)
       ctx.fill()
       if (local > 0.5) {
         ctx.fillStyle = rgba(COPPER, 0.06 * local)
         ctx.beginPath()
-        ctx.arc(n.x, n.y, 10, 0, TAU)
+        ctx.arc(node.x, node.y, 10, 0, TAU)
         ctx.fill()
       }
     })
@@ -378,20 +517,20 @@ export class ThreadRenderer {
     for (let k = 0; k < 3; k++) {
       const edge = edges[(Math.floor(t * 0.7) + k * 7) % edges.length]
       const pos = (t * 0.42 + k * 0.31) % 1
-      const a = nodes[edge[0]]
-      const b = nodes[edge[1]]
-      const px = a.x + (b.x - a.x) * pos
-      const py = a.y + (b.y - a.y) * pos
-      ctx.globalAlpha = Math.sin(pos * Math.PI) * 0.8
+      const ea = nodes[edge[0]]
+      const eb = nodes[edge[1]]
+      const px = ea.x + (eb.x - ea.x) * pos
+      const py = ea.y + (eb.y - ea.y) * pos
+      ctx.globalAlpha = a * Math.sin(pos * Math.PI) * 0.8
       ctx.beginPath()
-      ctx.moveTo(px - (b.x - a.x) * 0.06, py - (b.y - a.y) * 0.06)
+      ctx.moveTo(px - (eb.x - ea.x) * 0.06, py - (eb.y - ea.y) * 0.06)
       ctx.lineTo(px, py)
       ctx.stroke()
     }
     ctx.restore()
   }
 
-  private drawBuild(cx: number, cy: number, r: number, p: number) {
+  private drawBuild(cx: number, cy: number, r: number, p: number, a: number) {
     const { ctx } = this
     const pw = r * 0.78
     const ph = pw * 1.9
@@ -399,6 +538,7 @@ export class ThreadRenderer {
     const y = cy - ph / 2
 
     ctx.save()
+    ctx.globalAlpha = a
     ctx.strokeStyle = rgba(PAPER, 0.16)
     ctx.lineWidth = 1
     ctx.beginPath()
@@ -411,7 +551,7 @@ export class ThreadRenderer {
 
     ctx.save()
     const reveal = 0.22 + 0.78 * clamp01(p * 1.1)
-    ctx.globalAlpha = 0.4 + 0.6 * p
+    ctx.globalAlpha = a * (0.4 + 0.6 * p)
     ctx.beginPath()
     ctx.rect(x - 2, y + ph * (1 - reveal), pw + 4, ph * reveal + 2)
     ctx.clip()
@@ -424,7 +564,7 @@ export class ThreadRenderer {
     const items = [0.16, 0.42, 0.66]
     items.forEach((at, i) => {
       const local = clamp01((p * 1.5 - i * 0.18) * 2)
-      ctx.globalAlpha = local * 0.9
+      ctx.globalAlpha = a * local * 0.9
       const bx = x + inset
       const by = y + ph * at
       const bw = pw - inset * 2
@@ -449,7 +589,7 @@ export class ThreadRenderer {
     ctx.restore()
   }
 
-  private drawShip(cx: number, cy: number, r: number, p: number, t: number) {
+  private drawShip(cx: number, cy: number, r: number, p: number, t: number, a: number) {
     const { ctx } = this
     const span = r * 1.7
     const count = 4
@@ -457,6 +597,7 @@ export class ThreadRenderer {
     const gap = span / count
 
     ctx.save()
+    ctx.globalAlpha = a
     ctx.strokeStyle = rgba(PAPER, 0.14)
     ctx.lineWidth = 1
     ctx.beginPath()
@@ -488,14 +629,14 @@ export class ThreadRenderer {
     for (let k = 0; k < 3; k++) {
       const pos = (t * 0.16 + k / 3) % 1
       const px = sx + pos * span
-      ctx.globalAlpha = Math.sin(pos * Math.PI) * 0.9
+      ctx.globalAlpha = a * Math.sin(pos * Math.PI) * 0.9
       ctx.fillStyle = rgba(COPPER, 0.9)
       ctx.beginPath()
       ctx.arc(px, cy, 1.8, 0, TAU)
       ctx.fill()
     }
 
-    ctx.globalAlpha = clamp01(p * 1.3) * 0.85
+    ctx.globalAlpha = a * (0.16 + 0.84 * clamp01(p * 1.3)) * 0.85
     const blocks = [0.5, 0.9, 0.7, 1.1, 0.6]
     const bw = span / (blocks.length * 1.6)
     blocks.forEach((bh, i) => {
@@ -511,7 +652,7 @@ export class ThreadRenderer {
     ctx.restore()
   }
 
-  private drawNow(cx: number, cy: number, r: number, p: number, t: number) {
+  private drawNow(cx: number, cy: number, r: number, p: number, t: number, a: number) {
     const { ctx } = this
     const s = r * 1.15
     const path = new Path2D()
@@ -521,15 +662,16 @@ export class ThreadRenderer {
     path.bezierCurveTo(cx - s * 0.3, cy + s * 0.55, cx - s * 0.4, cy + s * 0.36, cx - s * 0.36, cy + s * 0.28)
 
     ctx.save()
+    ctx.globalAlpha = a
     ctx.lineCap = "round"
     ctx.lineWidth = 1.8
     ctx.strokeStyle = rgba(COPPER, 0.9)
     ctx.setLineDash([s * 3.4, s * 3.4])
-    ctx.lineDashOffset = s * 3.4 * (1 - clamp01(p * 1.15))
+    ctx.lineDashOffset = s * 3.4 * (1 - (0.12 + 0.88 * clamp01(p * 1.15)))
     ctx.stroke(path)
 
     ctx.setLineDash([])
-    ctx.globalAlpha = clamp01((p - 0.5) * 2) * 0.55
+    ctx.globalAlpha = a * clamp01((p - 0.5) * 2) * 0.55
     ctx.strokeStyle = rgba(PAPER, 0.3)
     ctx.lineWidth = 1
     for (let i = 0; i < 2; i++) {
@@ -540,6 +682,7 @@ export class ThreadRenderer {
     }
 
     const angle = t * 0.35
+    ctx.globalAlpha = a
     ctx.fillStyle = rgba(COPPER, 0.9)
     ctx.beginPath()
     ctx.arc(cx + Math.cos(angle) * s * 1.23, cy + Math.sin(angle) * s * 0.76, 2.6, 0, TAU)

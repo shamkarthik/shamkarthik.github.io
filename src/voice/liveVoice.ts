@@ -1,7 +1,9 @@
 import {
   getLiveGenerativeModel,
   ResponseModality,
+  type FunctionResponse,
   type LiveSession,
+  type Tool,
 } from "firebase/ai"
 import {
   createAudioGraph,
@@ -25,6 +27,30 @@ export interface VoiceCallbacks {
   onStatus: (status: VoiceStatus) => void
   onTurn: (turn: VoiceTurn) => void
   onError: (message: string) => void
+  onNavigate?: (section: string) => void
+}
+
+const SECTIONS = ["top", "story", "work", "experience", "skills", "writing", "contact"]
+
+const SCROLL_TOOL: Tool = {
+  functionDeclarations: [
+    {
+      name: "scroll_to_section",
+      description:
+        "Scroll the portfolio page to the section that matches the answer. Call once per answer, before or while speaking about that section.",
+      parameters: {
+        type: "object",
+        properties: {
+          section: {
+            type: "string",
+            enum: SECTIONS,
+            description: "The section of the page to bring into view.",
+          },
+        },
+        required: ["section"],
+      },
+    },
+  ],
 }
 
 function looksLikeUnavailableModel(error: unknown): boolean {
@@ -83,6 +109,7 @@ export class PortfolioVoice {
         contextWindowCompression: { slidingWindow: {} },
       },
       systemInstruction: VOICE_PROMPT,
+      tools: [SCROLL_TOOL],
     })
 
     const session = await model.connect({})
@@ -155,6 +182,25 @@ export class PortfolioVoice {
     try {
       for await (const message of session.receive()) {
         if (this.closed) break
+
+        if (message.type === "toolCall") {
+          const responses: FunctionResponse[] = []
+          for (const call of message.functionCalls) {
+            if (call.name !== "scroll_to_section") continue
+            const requested = (call.args as { section?: string } | undefined)?.section
+            const section = requested && SECTIONS.includes(requested) ? requested : "top"
+            this.callbacks.onNavigate?.(section)
+            responses.push({
+              ...(call.id ? { id: call.id } : {}),
+              name: call.name,
+              response: { result: `the page is now showing the ${section} section` },
+            })
+          }
+          if (responses.length && this.socketOpen) {
+            await session.sendFunctionResponses(responses).catch(() => undefined)
+          }
+          continue
+        }
 
         if (message.type === "serverContent") {
           if (message.inputTranscription?.text) this.currentUser += message.inputTranscription.text

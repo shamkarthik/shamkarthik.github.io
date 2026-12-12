@@ -149,9 +149,9 @@ export const chapters: Chapter[] = [
     id: "now",
     number: "05",
     label: "Now",
-    headline: { pre: "Senior AI/ML Engineer at ", em: "Tiger Analytics", post: "." },
+    headline: { pre: "Senior AI/ML ", em: "Engineer", post: "." },
     body:
-      "Since 2023 I've led on-device AI delivery across vision and GenAI for enterprise clients. Before that, two years at Hexaware building backend and automation platforms. Five years, nine shipped projects, and still the same rule: the demo has to survive production.",
+      "At Tiger Analytics I joined in 2023 as a Senior Analyst, moved into ML engineering in 2024, and have led on-device AI delivery as Senior AI/ML Engineer since 2026. Before that, two years at Hexaware building backend and automation platforms. Five years, nine shipped projects, and still the same rule: the demo has to survive production.",
     stats: [
       { value: "5+", label: "years building" },
       { value: "9", label: "projects shipped" },
@@ -160,18 +160,15 @@ export const chapters: Chapter[] = [
     projects: [
       {
         name: "Tiger Analytics",
-        summary: "Senior AI/ML Engineer · Jan 2023 – Present · Chennai, India",
+        summary:
+          "Senior AI/ML Engineer · Jan 2026 – Present · Chennai — joined in 2023 as Senior Analyst, then promoted to Machine Learning Engineer in 2024 and Senior AI/ML Engineer in 2026.",
         tags: ["On-device AI", "Computer vision", "GenAI", "Flutter", "React Native"],
       },
       {
         name: "Hexaware Technologies",
-        summary: "Software Engineer · Jan 2021 – Jan 2023 · Chennai, India",
+        summary:
+          "Software Engineer · Jan 2022 – Jan 2023 · Chennai — joined as Associate Software Engineer in 2021 and promoted within the year.",
         tags: ["NestJS", "Python", "Angular", "Azure", "RPA"],
-      },
-      {
-        name: "Open source",
-        summary: "TLDR-ON and PayFinder — two browser extensions used to cut reading time and find salary data.",
-        tags: ["Gemini API", "React", "Extensions"],
       },
     ],
     note: "the signal ends here",

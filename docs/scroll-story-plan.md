@@ -126,7 +126,7 @@ Deps: `-framer-motion -@wllama/wllama -@wllama/wllama-compat`, `+firebase` (dyna
 
 Ink `#08090C`, surface `#0C0E13`, paper `#EDE7DA`, paper-dim `#A9A49A`, faint `#6E6A62`,
 copper `#C87B4A`, live green `#7EE0A8` (voice only), hairline `rgba(237,231,218,.1)`.
-Instrument Serif display, Inter body, JetBrains Mono labels. 8 pt spacing, thin rules,
+Geist display and body, Geist Mono labels. 8 pt spacing, thin rules,
 no glows, no gradient text.
 
 ## Phases

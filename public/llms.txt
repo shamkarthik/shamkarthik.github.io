@@ -92,7 +92,7 @@ scroll-driven story with a hand-written 2D canvas. No animation library.
 ## Features
 
 - Five-chapter scroll story that follows one copper signal line through the work.
-- Dark-only editorial design with Instrument Serif, Inter and JetBrains Mono.
+- Dark-only design with Geist, Geist Mono and a copper signal thread.
 - Opt-in voice assistant speaking from the facts above; microphone starts only after a click.
 - Reduced-motion support: the canvas is replaced by a static frame.
 - All project text lives in the DOM, so it is crawlable and readable without animation.

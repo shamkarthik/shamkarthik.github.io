@@ -39,7 +39,7 @@ export default function Contributions() {
         <h1 className="page-title" style={{ marginTop: 16 }}>
           Open <em>work</em>
         </h1>
-        <p className="mt-4 mb-12 text-[15px] text-paper-dim">
+        <p className="mt-4 mb-12 text-[17px] text-paper-dim">
           84 contributions in the last year · 26 repositories
         </p>
 
@@ -48,7 +48,7 @@ export default function Contributions() {
             <div key={stat.label} className="card p-5">
               <p className="font-display text-3xl text-paper">{stat.value}</p>
               <p className="mono mt-2">{stat.label}</p>
-              <p className="mt-1 text-[11px] text-paper-faint">{stat.note}</p>
+              <p className="mt-1 text-[12.5px] text-paper-faint">{stat.note}</p>
             </div>
           ))}
         </div>
@@ -59,7 +59,7 @@ export default function Contributions() {
             <div className="grid gap-3">
               {languages.map((language) => (
                 <div key={language.label}>
-                  <div className="mb-1 flex justify-between text-[11px] text-paper-dim">
+                  <div className="mb-1 flex justify-between text-[12.5px] text-paper-dim">
                     <span>{language.label}</span>
                     <span>{language.value}%</span>
                   </div>
@@ -75,7 +75,7 @@ export default function Contributions() {
             <h2 className="mono mb-5">Contribution graph · last year</h2>
             {graphFailed ? (
               <a
-                className="flex min-h-[180px] items-center justify-center border border-line text-[12px] text-paper-faint transition-colors hover:text-copper"
+                className="flex min-h-[180px] items-center justify-center border border-line text-[13.5px] text-paper-faint transition-colors hover:text-copper"
                 href="https://github.com/shamkarthik"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -91,7 +91,7 @@ export default function Contributions() {
                 onError={() => setGraphFailed(true)}
               />
             )}
-            <div className="mt-3 flex items-center gap-1 text-[10px] text-paper-faint">
+            <div className="mt-3 flex items-center gap-1 text-[11.5px] text-paper-faint">
               <span className="mr-1">Less</span>
               {["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"].map((color, index) => (
                 <span
@@ -114,12 +114,12 @@ export default function Contributions() {
                 className="flex items-center justify-between gap-3 rounded-sm bg-ink px-4 py-3"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[11px] text-copper" aria-hidden="true">
+                  <span className="font-mono text-[12.5px] text-copper" aria-hidden="true">
                     {item.type === "fork" ? "↪" : "↑"}
                   </span>
                   <div>
-                    <p className="text-sm text-paper">{item.repo}</p>
-                    <p className="text-[11px] text-paper-faint">{item.desc}</p>
+                    <p className="text-[15.5px] text-paper">{item.repo}</p>
+                    <p className="text-[12.5px] text-paper-faint">{item.desc}</p>
                   </div>
                 </div>
                 <span className="mono whitespace-nowrap">{item.date}</span>

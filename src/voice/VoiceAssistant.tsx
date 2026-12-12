@@ -12,6 +12,19 @@ const statusLabel: Record<Status, string> = {
   error: "Unavailable",
 }
 
+function scrollToSection(section: string) {
+  if (section === "top") {
+    window.scrollTo({ top: 0, behavior: "smooth" })
+    return
+  }
+  const el = document.getElementById(section)
+  if (!el) return
+  window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY - 20,
+    behavior: "smooth",
+  })
+}
+
 export default function VoiceLauncher() {
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<Status>("idle")
@@ -24,6 +37,13 @@ export default function VoiceLauncher() {
   }, [])
 
   useEffect(() => {
+    if (!isVoiceConfigured()) return
+    if (sessionStorage.getItem("voice-nudge") === "off") return
+    const timer = window.setTimeout(() => setOpen(true), 2500)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
     return () => {
       void voiceRef.current?.stop()
       voiceRef.current = null
@@ -31,6 +51,11 @@ export default function VoiceLauncher() {
   }, [])
 
   if (!isVoiceConfigured()) return null
+
+  const close = () => {
+    sessionStorage.setItem("voice-nudge", "off")
+    setOpen(false)
+  }
 
   const start = async () => {
     if (voiceRef.current) {
@@ -47,6 +72,7 @@ export default function VoiceLauncher() {
         onStatus: (next) => setStatus(next),
         onTurn: (turn) => setTurns((previous) => [...previous.slice(-9), turn]),
         onError: (message) => setError(message),
+        onNavigate: scrollToSection,
       })
       voiceRef.current = voice
       await voice.start()
@@ -84,14 +110,20 @@ export default function VoiceLauncher() {
               <span className="voice-dot" aria-hidden="true" />
               Ask out loud
             </span>
-            <span className="voice-state">{statusLabel[status]}</span>
+            <span className="voice-controls">
+              <span className="voice-state">{statusLabel[status]}</span>
+              <button className="voice-close" type="button" onClick={close} aria-label="Hide voice panel">
+                ×
+              </button>
+            </span>
           </div>
 
           <div className="voice-body" aria-live="polite">
             {turns.length === 0 && !error && (
               <p className="voice-hint">
-                Ask about on-device AI, a specific project, the stack, or availability. The microphone
-                turns off when you end the session.
+                {status === "live"
+                  ? "I'm listening. Ask about on-device AI, a specific project, the stack, or availability."
+                  : "I'm Sham's voice guide. Start the intro and I'll explain what he does, then answer anything about his work — and scroll the page to the right section as we talk."}
               </p>
             )}
             {turns.map((turn, index) => (
@@ -109,11 +141,19 @@ export default function VoiceLauncher() {
 
           <div className="voice-foot">
             <span className="voice-hint">
-              {status === "live" ? "Speak normally. Talk over me to interrupt." : "Audio only starts after a click."}
+              {status === "live"
+                ? "Speak normally. Talk over me to interrupt."
+                : "The microphone only starts after you press start."}
             </span>
-            <button className="btn voice-mic" type="button" onClick={stop}>
-              End
-            </button>
+            {status === "live" || status === "connecting" ? (
+              <button className="btn" type="button" onClick={stop}>
+                End
+              </button>
+            ) : (
+              <button className="btn btn-primary" type="button" onClick={start}>
+                Start voice intro
+              </button>
+            )}
           </div>
         </div>
       )}

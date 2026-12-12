@@ -34,7 +34,7 @@ export default function Blog() {
         <h1 className="page-title" style={{ marginTop: 16 }}>
           Notes on <em>building</em>
         </h1>
-        <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-paper-dim">
+        <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-paper-dim">
           On-device AI, mobile engineering and the gap between a demo and production.
           Published on Medium.
         </p>
@@ -43,7 +43,7 @@ export default function Blog() {
           {loading && <p className="mono py-6">Loading articles…</p>}
 
           {!loading && articles.length === 0 && (
-            <p className="py-6 text-sm text-paper-dim">
+            <p className="py-6 text-[15.5px] text-paper-dim">
               No articles loaded right now.{" "}
               <a className="text-copper" href="https://medium.com/@shamkarthik88">
                 Read on Medium ↗
@@ -76,7 +76,7 @@ export default function Blog() {
               <h2 className="font-display text-2xl leading-tight text-paper transition-colors group-hover:text-copper">
                 {article.title}
               </h2>
-              <p className="mt-2 line-clamp-2 max-w-[62ch] text-sm leading-relaxed text-paper-dim">
+              <p className="mt-2 line-clamp-2 max-w-[62ch] text-[15.5px] leading-relaxed text-paper-dim">
                 {article.description.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 220)}…
               </p>
               <span className="mono mt-3 inline-block">Read on Medium ↗</span>
