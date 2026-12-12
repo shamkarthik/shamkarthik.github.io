@@ -161,7 +161,7 @@ export const chapters: Chapter[] = [
       {
         name: "Tiger Analytics",
         summary:
-          "Senior AI/ML Engineer · Jan 2026 – Present · Chennai — joined in 2023 as Senior Analyst, then promoted to Machine Learning Engineer in 2024 and Senior AI/ML Engineer in 2026.",
+          "Senior AI/ML Engineer · Jan 2026 – Present · Chennai — joined as Senior Analyst in 2023, ML Engineer in 2024.",
         tags: ["On-device AI", "Computer vision", "GenAI", "Flutter", "React Native"],
       },
       {
