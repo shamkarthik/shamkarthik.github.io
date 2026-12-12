@@ -124,8 +124,8 @@ Deps: `-framer-motion -@wllama/wllama -@wllama/wllama-compat`, `+firebase` (dyna
 
 ## Design system
 
-Ink `#08090C`, surface `#0C0E13`, paper `#EDE7DA`, paper-dim `#A9A49A`, faint `#6E6A62`,
-copper `#C87B4A`, live green `#7EE0A8` (voice only), hairline `rgba(237,231,218,.1)`.
+Ink `#07080A`, surface `#0B0D11`, paper `#F1ECE2`, paper-dim `#B3ADA2`, faint `#969085` (6.3:1),
+copper `#D18A56` (7.1:1), live green `#7EE0A8` (voice only), hairline `rgba(241,236,226,.1)`.
 Geist display and body, Geist Mono labels. 8 pt spacing, thin rules,
 no glows, no gradient text.
 

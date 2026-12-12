@@ -3,8 +3,8 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
 type RGB = string
-const COPPER: RGB = "200,123,74"
-const PAPER: RGB = "237,231,218"
+const COPPER: RGB = "209,138,86"
+const PAPER: RGB = "241,236,226"
 
 interface Track {
   el: HTMLElement
