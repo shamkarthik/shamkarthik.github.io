@@ -53,7 +53,7 @@ export default function Work() {
               key={`${item.company}-${item.name}`}
               className="work-item"
               data-reveal
-              style={{ "--reveal-delay": `${index * 40}ms` } as CSSProperties}
+              style={{ "--reveal-delay": `${index * 89}ms` } as CSSProperties}
             >
               <summary>
                 <span className="work-index">{String(index + 1).padStart(2, "0")}</span>

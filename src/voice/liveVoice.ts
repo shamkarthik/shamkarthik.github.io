@@ -6,9 +6,10 @@ import {
   type Tool,
 } from "firebase/ai"
 import {
-  createAudioGraph,
+  createPlaybackGraph,
   decodeBase64,
   pcm16ToFloat32,
+  startMicrophone,
   teardownAudioGraph,
   type AudioGraph,
 } from "./audio"
@@ -28,6 +29,7 @@ export interface VoiceCallbacks {
   onTurn: (turn: VoiceTurn) => void
   onError: (message: string) => void
   onNavigate?: (section: string) => void
+  onMic?: (enabled: boolean) => void
 }
 
 const SECTIONS = ["top", "story", "work", "experience", "skills", "writing", "contact"]
@@ -117,7 +119,7 @@ export class PortfolioVoice {
     this.socketOpen = true
 
     try {
-      await this.startAudio()
+      await this.startPlayback()
       void this.receiveLoop(session)
       await session.send([OPENING], true)
     } catch (error) {
@@ -133,12 +135,24 @@ export class PortfolioVoice {
     this.audio = null
     await this.session?.close().catch(() => undefined)
     this.session = null
+    this.callbacks.onMic?.(false)
     this.callbacks.onStatus("ended")
   }
 
-  private async startAudio(): Promise<void> {
+  private async startPlayback(): Promise<void> {
     if (!this.session || this.closed) return
-    this.audio = await createAudioGraph(
+    this.audio = await createPlaybackGraph()
+    this.callbacks.onStatus("live")
+  }
+
+  /**
+   * The intro plays before this is called. Only after an explicit click do we
+   * ask the browser for the microphone and start streaming audio upstream.
+   */
+  async enableMicrophone(): Promise<void> {
+    if (this.closed || !this.audio) throw new Error("Start the intro before enabling the microphone.")
+    await startMicrophone(
+      this.audio,
       (base64) => {
         if (!this.session || this.closed || !this.socketOpen) return
         void this.session
@@ -147,7 +161,7 @@ export class PortfolioVoice {
       },
       (rms) => this.detectBargeIn(rms),
     )
-    this.callbacks.onStatus("live")
+    this.callbacks.onMic?.(true)
   }
 
   /**
@@ -245,6 +259,7 @@ export class PortfolioVoice {
 
     if (!this.closed) {
       this.callbacks.onError("The live session ended. Start a new one to keep talking.")
+      this.callbacks.onMic?.(false)
       this.callbacks.onStatus("ended")
     }
   }

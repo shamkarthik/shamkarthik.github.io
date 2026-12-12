@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { isVoiceConfigured } from "./config"
 import type { VoiceTurn } from "./liveVoice"
+import { profile } from "../data/site"
 
 type Status = "idle" | "connecting" | "live" | "ended" | "error"
 
-const statusLabel: Record<Status, string> = {
-  idle: "Ready",
-  connecting: "Connecting",
-  live: "Live · mic on",
-  ended: "Session ended",
-  error: "Unavailable",
+interface VoiceHandle {
+  stop: () => Promise<void>
+  enableMicrophone: () => Promise<void>
 }
+
+const VOICE_OFF_KEY = "voice-off"
 
 function scrollToSection(section: string) {
   if (section === "top") {
@@ -25,23 +26,39 @@ function scrollToSection(section: string) {
   })
 }
 
+function VoiceIcon() {
+  return (
+    <span className="voice-icon" aria-hidden="true">
+      <svg viewBox="0 0 18 18" width="16" height="16" fill="none">
+        <rect x="1" y="7" width="2.2" height="4" rx="1.1" fill="currentColor" />
+        <rect x="4.8" y="4.5" width="2.2" height="9" rx="1.1" fill="currentColor" />
+        <rect x="8.6" y="2.5" width="2.2" height="13" rx="1.1" fill="currentColor" />
+        <rect x="12.4" y="5.5" width="2.2" height="7" rx="1.1" fill="currentColor" />
+      </svg>
+    </span>
+  )
+}
+
 export default function VoiceLauncher() {
+  const configured = isVoiceConfigured()
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<Status>("idle")
+  const [micOn, setMicOn] = useState(false)
   const [turns, setTurns] = useState<VoiceTurn[]>([])
   const [error, setError] = useState("")
-  const voiceRef = useRef<{ stop: () => Promise<void> } | null>(null)
+  const voiceRef = useRef<VoiceHandle | null>(null)
 
   useEffect(() => {
-    if (isVoiceConfigured()) void import("./liveVoice")
-  }, [])
+    if (configured) void import("./liveVoice")
+  }, [configured])
 
   useEffect(() => {
-    if (!isVoiceConfigured()) return
+    if (!configured) return
+    if (localStorage.getItem(VOICE_OFF_KEY) === "1") return
     if (sessionStorage.getItem("voice-nudge") === "off") return
     const timer = window.setTimeout(() => setOpen(true), 2500)
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [configured])
 
   useEffect(() => {
     return () => {
@@ -50,21 +67,27 @@ export default function VoiceLauncher() {
     }
   }, [])
 
-  if (!isVoiceConfigured()) return null
-
   const close = () => {
     sessionStorage.setItem("voice-nudge", "off")
     setOpen(false)
   }
 
   const start = async () => {
+    if (!configured) {
+      setOpen(true)
+      setStatus("error")
+      setError("The live voice guide isn't enabled on this deployment yet. Email Sham and he'll answer directly.")
+      return
+    }
     if (voiceRef.current) {
       setOpen(true)
       return
     }
+    localStorage.removeItem(VOICE_OFF_KEY)
     setOpen(true)
     setError("")
     setTurns([])
+    setMicOn(false)
     setStatus("connecting")
     try {
       const { PortfolioVoice } = await import("./liveVoice")
@@ -73,6 +96,7 @@ export default function VoiceLauncher() {
         onTurn: (turn) => setTurns((previous) => [...previous.slice(-9), turn]),
         onError: (message) => setError(message),
         onNavigate: scrollToSection,
+        onMic: setMicOn,
       })
       voiceRef.current = voice
       await voice.start()
@@ -83,80 +107,145 @@ export default function VoiceLauncher() {
     }
   }
 
+  const enableMic = async () => {
+    if (!voiceRef.current) return
+    setError("")
+    try {
+      await voiceRef.current.enableMicrophone()
+    } catch {
+      setMicOn(false)
+      setError("Microphone access was blocked. Allow the microphone in your browser, then tap Enable mic again.")
+    }
+  }
+
   const stop = async () => {
     await voiceRef.current?.stop()
     voiceRef.current = null
+    setMicOn(false)
     setStatus("idle")
     setOpen(false)
+  }
+
+  const turnOff = async () => {
+    localStorage.setItem(VOICE_OFF_KEY, "1")
+    await stop()
+  }
+
+  const live = status === "live"
+  const micReady = live && micOn
+  const label: Record<Status, string> = {
+    idle: "Ready",
+    connecting: "Connecting",
+    live: micOn ? "Live · mic on" : "Live · mic off",
+    ended: "Session ended",
+    error: "Unavailable",
   }
 
   return (
     <>
       <button
-        className="voice-trigger"
+        className={`voice-trigger ${live ? "is-live" : ""}`}
         type="button"
-        onClick={() => (status === "live" || status === "connecting" ? setOpen((value) => !value) : start())}
+        onClick={() => (live ? setOpen((value) => !value) : start())}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label="Open the voice guide"
       >
-        <span className="voice-dot" aria-hidden="true" />
-        <span className="voice-label">Ask out loud</span>
+        <VoiceIcon />
+        <span className="voice-label">Voice guide</span>
       </button>
 
-      {open && (
-        <div className="voice-panel" role="dialog" aria-label="Voice assistant">
-          <div className="voice-head">
-            <span className="voice-title">
-              <span className="voice-dot" aria-hidden="true" />
-              Ask out loud
-            </span>
-            <span className="voice-controls">
-              <span className="voice-state">{statusLabel[status]}</span>
-              <button className="voice-close" type="button" onClick={close} aria-label="Hide voice panel">
-                ×
-              </button>
-            </span>
-          </div>
+      {open &&
+        createPortal(
+          <div className="voice-panel" role="dialog" aria-label="Voice assistant">
+            <div className="voice-head">
+              <span className="voice-title">
+                <VoiceIcon />
+                Voice guide
+              </span>
+              <span className="voice-controls">
+                <span className="voice-state">{label[status]}</span>
+                <button className="voice-close" type="button" onClick={close} aria-label="Hide voice panel">
+                  ×
+                </button>
+              </span>
+            </div>
 
-          <div className="voice-body" aria-live="polite">
-            {turns.length === 0 && !error && (
-              <p className="voice-hint">
-                {status === "live"
-                  ? "I'm listening. Ask about on-device AI, a specific project, the stack, or availability."
-                  : "I'm Sham's voice guide. Start the intro and I'll explain what he does, then answer anything about his work — and scroll the page to the right section as we talk."}
-              </p>
-            )}
-            {turns.map((turn, index) => (
-              <div key={`${turn.model}-${index}`}>
-                {turn.user && <p className="voice-line is-user">{turn.user}</p>}
-                {turn.model && <p className="voice-line">{turn.model}</p>}
+            <div className="voice-body" aria-live="polite">
+              {!configured && !error && (
+                <p className="voice-hint">
+                  The live voice guide is offline in this build. Add the Firebase keys from{" "}
+                  <code>.env.example</code> to switch it on.
+                </p>
+              )}
+              {configured && turns.length === 0 && !error && (
+                <p className="voice-hint">
+                  {live
+                    ? micOn
+                      ? "Listening. Ask about on-device AI, a project, the stack or availability — in any language."
+                      : "I'm speaking now and the microphone is still off. Tap Enable mic when you want to reply."
+                    : "Press Play intro to hear a short walkthrough. No microphone needed to listen."}
+                </p>
+              )}
+              {turns.map((turn, index) => (
+                <div key={`${turn.model}-${index}`}>
+                  {turn.user && <p className="voice-line is-user">{turn.user}</p>}
+                  {turn.model && <p className="voice-line">{turn.model}</p>}
+                </div>
+              ))}
+              {error && (
+                <p className="voice-hint" style={{ color: "var(--color-copper)" }}>
+                  {error}
+                </p>
+              )}
+            </div>
+
+            <div className="voice-foot">
+              <span className="voice-hint">
+                {!configured
+                  ? "Voice needs a Firebase project key."
+                  : micReady
+                    ? "Speak normally, in any language. Talk over me to interrupt."
+                    : live
+                      ? "Intro playing. Enable the mic only when you want to talk."
+                      : "Your microphone only starts when you press Enable mic."}
+              </span>
+              {!configured ? (
+                <a className="btn btn-primary" href={`mailto:${profile.email}`}>
+                  Email Sham
+                </a>
+              ) : status === "connecting" ? (
+                <button className="btn" type="button" disabled>
+                  Connecting
+                </button>
+              ) : live ? (
+                <span className="voice-actions">
+                  {!micOn && (
+                    <button className="btn btn-primary" type="button" onClick={enableMic}>
+                      Enable mic
+                    </button>
+                  )}
+                  <button className="btn" type="button" onClick={stop}>
+                    End
+                  </button>
+                </span>
+              ) : (
+                <button className="btn btn-primary" type="button" onClick={start}>
+                  Play intro
+                </button>
+              )}
+            </div>
+
+            {configured && (
+              <div className="voice-off-row">
+                <button className="voice-off" type="button" onClick={turnOff}>
+                  Turn off voice guide
+                </button>
               </div>
-            ))}
-            {error && (
-              <p className="voice-hint" style={{ color: "var(--color-copper)" }}>
-                {error}
-              </p>
             )}
-          </div>
-
-          <div className="voice-foot">
-            <span className="voice-hint">
-              {status === "live"
-                ? "Speak normally. Talk over me to interrupt."
-                : "The microphone only starts after you press start."}
-            </span>
-            {status === "live" || status === "connecting" ? (
-              <button className="btn" type="button" onClick={stop}>
-                End
-              </button>
-            ) : (
-              <button className="btn btn-primary" type="button" onClick={start}>
-                Start voice intro
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   )
 }

@@ -40,7 +40,7 @@
   --color-ink-3: #12151c;
   --color-paper: #ede7da;
   --color-paper-dim: #a9a49a;
-  --color-paper-faint: #6e6a62;
+  --color-paper-faint: #8f8a80;
   --color-copper: #c87b4a;
   --color-live: #7ee0a8;
   --color-line: rgba(237, 231, 218, 0.1);
@@ -193,7 +193,7 @@ button {
 .section-head h2 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(2.6rem, 5.2vw, 4.5rem);
   line-height: 1.02;
   letter-spacing: -0.032em;
   color: var(--color-paper);
@@ -283,6 +283,54 @@ button {
   }
 }
 
+/* Every region keeps moving with the scroll instead of firing once.
+   Travel and stagger ride the Fibonacci ladder (34 / 55 / 89). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.js [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 34%;
+    }
+
+    html.js .work-item[data-reveal] {
+      animation-name: work-wipe;
+    }
+  }
+}
+
+@keyframes scroll-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 55px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Bold editorial wipe for the work index: the row crosses in from the left
+   while its content lifts, then settles flat. */
+@keyframes work-wipe {
+  0% {
+    opacity: 0;
+    transform: translate3d(-21px, 34px, 0);
+    clip-path: inset(0 100% 0 0);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 /* ---- nav ---- */
 
 .nav {
@@ -338,7 +386,7 @@ button {
   font-size: 12px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--color-paper-faint);
+  color: var(--color-paper-dim);
   border-radius: 2px;
   transition: color 0.2s ease;
 }
@@ -381,12 +429,61 @@ button {
   color: var(--color-live);
 }
 
-.voice-trigger .voice-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-live);
-  box-shadow: 0 0 8px rgba(126, 224, 168, 0.6);
+.voice-trigger .voice-icon {
+  display: inline-flex;
+  color: var(--color-copper);
+  transition: color 0.2s ease;
+}
+
+.voice-trigger:hover {
+  border-color: rgba(126, 224, 168, 0.4);
+  color: var(--color-live);
+}
+
+.voice-trigger:hover .voice-icon {
+  color: var(--color-live);
+}
+
+.voice-trigger.is-live {
+  border-color: rgba(126, 224, 168, 0.45);
+  color: var(--color-live);
+}
+
+.voice-trigger.is-live .voice-icon {
+  color: var(--color-live);
+}
+
+.voice-trigger.is-live .voice-icon rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voice-bar 0.9s ease-in-out infinite;
+}
+
+.voice-trigger.is-live .voice-icon rect:nth-child(2) {
+  animation-delay: 0.11s;
+}
+
+.voice-trigger.is-live .voice-icon rect:nth-child(3) {
+  animation-delay: 0.22s;
+}
+
+.voice-trigger.is-live .voice-icon rect:nth-child(4) {
+  animation-delay: 0.33s;
+}
+
+@keyframes voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.voice-title .voice-icon {
+  display: inline-flex;
+  color: var(--color-live);
 }
 
 .nav-menu {
@@ -450,7 +547,7 @@ button {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(32px, 6vw, 88px);
   width: 100%;
@@ -464,7 +561,7 @@ button {
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-paper-faint);
+  color: var(--color-paper-dim);
   margin-bottom: 28px;
 }
 
@@ -1412,14 +1509,53 @@ button {
 }
 
 .voice-foot .btn {
+  flex: 0 0 auto;
   height: 38px;
   padding-inline: 15px;
   font-size: 10.5px;
+  white-space: nowrap;
 }
 
 .voice-mic {
   border-color: rgba(126, 224, 168, 0.35) !important;
   color: var(--color-live) !important;
+}
+
+.voice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .voice-foot {
+    flex-wrap: wrap;
+  }
+  .voice-actions {
+    width: 100%;
+  }
+  .voice-actions .btn {
+    flex: 1;
+  }
+}
+
+.voice-off-row {
+  padding: 0 16px 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.voice-off {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-paper-faint);
+  transition: color 0.2s ease;
+}
+
+.voice-off:hover {
+  color: var(--color-copper);
 }
 
 #top,

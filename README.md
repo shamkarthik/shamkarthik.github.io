@@ -44,14 +44,9 @@ Add the following to `.env.local` (never commit real values):
 
 ```bash
 VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
 VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
 VITE_FIREBASE_APPCHECK_SITE_KEY=
-VITE_GEMINI_LIVE_MODEL=gemini-3.8-live
-VITE_GEMINI_VOICE=Kore
 ```
 
 For localhost App Check, set `VITE_APPCHECK_DEBUG_TOKEN=true` in development. Do not enforce

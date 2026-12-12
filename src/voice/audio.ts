@@ -165,27 +165,33 @@ export async function addWorklet(context: AudioContext, module: string): Promise
 export interface AudioGraph {
   playbackContext: AudioContext
   playbackNode: AudioWorkletNode
-  captureContext: AudioContext
-  captureNode: AudioWorkletNode
-  captureSource: MediaStreamAudioSourceNode
-  mediaStream: MediaStream
+  captureContext?: AudioContext
+  captureNode?: AudioWorkletNode
+  captureSource?: MediaStreamAudioSourceNode
+  mediaStream?: MediaStream
+}
+
+/** Output-only graph: the assistant can speak before the visitor enables a mic. */
+export async function createPlaybackGraph(): Promise<AudioGraph> {
+  const playbackContext = new AudioContext({ sampleRate: OUTPUT_SAMPLE_RATE })
+  await playbackContext.resume()
+  await addWorklet(playbackContext, PLAYBACK_WORKLET)
+  const playbackNode = new AudioWorkletNode(playbackContext, "pcm-processor")
+  playbackNode.connect(playbackContext.destination)
+  return { playbackContext, playbackNode }
 }
 
 /**
  * Capture posts base64 PCM chunks to `onChunk`; playback accepts Float32Array
  * chunks and "interrupt" on the worklet port.
  */
-export async function createAudioGraph(
+export async function startMicrophone(
+  graph: AudioGraph,
   onChunk: (base64: string) => void,
   onVoice?: (rms: number) => void,
-): Promise<AudioGraph> {
+): Promise<void> {
+  if (graph.mediaStream) return
   const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: CAPTURE_CONSTRAINTS })
-
-  const playbackContext = new AudioContext({ sampleRate: OUTPUT_SAMPLE_RATE })
-  await playbackContext.resume()
-  await addWorklet(playbackContext, PLAYBACK_WORKLET)
-  const playbackNode = new AudioWorkletNode(playbackContext, "pcm-processor")
-  playbackNode.connect(playbackContext.destination)
 
   const captureContext = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE })
   await captureContext.resume()
@@ -212,14 +218,17 @@ export async function createAudioGraph(
   captureNode.connect(silentGain)
   silentGain.connect(captureContext.destination)
 
-  return { playbackContext, playbackNode, captureContext, captureNode, captureSource, mediaStream }
+  graph.captureContext = captureContext
+  graph.captureNode = captureNode
+  graph.captureSource = captureSource
+  graph.mediaStream = mediaStream
 }
 
 export function teardownAudioGraph(graph: AudioGraph | null): void {
   if (!graph) return
-  graph.captureSource.disconnect()
-  graph.captureNode.disconnect()
-  graph.mediaStream.getTracks().forEach((track) => track.stop())
+  graph.captureSource?.disconnect()
+  graph.captureNode?.disconnect()
+  graph.mediaStream?.getTracks().forEach((track) => track.stop())
   void graph.playbackContext.close()
-  void graph.captureContext.close()
+  if (graph.captureContext) void graph.captureContext.close()
 }
