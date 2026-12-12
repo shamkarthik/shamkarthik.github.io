@@ -1,34 +1,30 @@
+import { lazy, Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
 import ScrollToTop from "./components/ScrollToTop"
-import ChatPopup from "./components/ChatPopup"
 import Home from "./pages/Home"
-import Blog from "./pages/Blog"
-import Contact from "./pages/Contact"
-import Contributions from "./pages/Contributions"
+
+const Blog = lazy(() => import("./pages/Blog"))
+const Contributions = lazy(() => import("./pages/Contributions"))
 
 export default function App() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
+    <div className="relative min-h-screen">
       <Navbar />
       <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/contributions" element={<Contributions />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="page" aria-busy="true" />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/contact" element={<Navigate to="/" replace />} />
+            <Route path="/contributions" element={<Contributions />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       <ScrollToTop />
-      <ChatPopup />
       <Footer />
     </div>
   )
 }
-
-
-
-
-

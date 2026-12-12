@@ -1,18 +1,21 @@
 # Sham Karthik S — Senior AI/ML Engineer
 
-> On-device AI · Computer Vision · Edge Inference · Cross-platform Mobile · Full-stack Web
+> On-device AI · Computer vision · Edge inference · Cross-platform mobile · Full-stack web
 
 ## Profile
 
-Sham Karthik S is a Senior AI/ML Engineer at Tiger Analytics (Jan 2023–Present) based in Chennai, India. He builds production AI systems deployed on mobile and edge devices, with deep expertise in on-device computer vision, fraud detection, and cross-platform engineering. Previously a Software Engineer at Hexaware Technologies.
+Sham Karthik S is a Senior AI/ML Engineer at Tiger Analytics (Jan 2023–Present) based in
+Chennai, India. He builds production AI systems that run on mobile and edge devices, with
+deep expertise in on-device computer vision, fraud detection, and cross-platform
+engineering. Previously a Software Engineer at Hexaware Technologies.
 
-## Core Facts
+## Core facts
 
 - Full name: Sham Karthik S
 - Title: Senior AI/ML Engineer
 - Employer: Tiger Analytics (Jan 2023–Present)
-- Previous: Software Engineer at Hexaware Technologies (total 4 years)
-- Location: Chennai, India
+- Previous: Software Engineer at Hexaware Technologies (Jan 2021–Jan 2023)
+- Location: Chennai, India · open to relocation across the EU
 - Languages: English (fluent), Tamil (native)
 - Email: shamkarthik88@gmail.com
 - GitHub: https://github.com/shamkarthik
@@ -20,62 +23,82 @@ Sham Karthik S is a Senior AI/ML Engineer at Tiger Analytics (Jan 2023–Present
 - Medium: https://medium.com/@shamkarthik88
 - Resume PDF: https://shamkarthik.github.io/ShamkarthikS.pdf
 
-## Projects (9+)
+## Projects (9)
 
-### Work Projects at Tiger Analytics
-1. **AIGronomist** — On-device potato disease detection using computer vision models deployed on mobile devices
-2. **PepIris** — On-device fraud detection CV system for financial transaction monitoring
-3. **Mobile R&D — GenAI** — Generative AI research and prototyping for mobile platforms
-4. **Innovation Incrementality V2** — Incrementality measurement and innovation impact analysis
-5. **App Templates** — Cross-platform mobile application templates and architecture patterns
+### Tiger Analytics
 
-### Work Projects at Hexaware Technologies
-6. **RapidX** — Rapid application development framework
-7. **Automaton** — Process automation and workflow optimization system
+1. **AIGronomist** — On-device potato disease detection with VLM and edge inference.
+   100% cloud dependency removed, 95% accuracy, 30% faster responsiveness, 25% faster UI
+   implementation. Custom Flutter FFI plugins and patched camera internals.
+2. **PepIris** — On-device fraud detection for financial transaction photos. 95% accuracy,
+   panorama stitching from video streams, 20% performance improvement, React Native New
+   Architecture TurboModules, VisionCamera, ONNX.
+3. **Mobile R&D — GenAI** — Android on-device LLM SDK for ExecuTorch and MLC LLM, Gemma and
+   Llama models, RAG over Turso, 35% token-throughput improvement via NPU/GPU delegation.
+4. **Innovation Incrementality V2** — Analytics dashboard for 5+ markets with i18n, 10+
+   reusable components, Microsoft O365 SSO, 15% better authentication efficiency.
+5. **App Templates** — Production React templates with 10+ Ant Design and MUI components,
+   React Hook Form, 30% faster project starts.
 
-### Personal Projects
-8. **TLDR-ON** — Chrome extension for AI-powered text summarization (available on Chrome Web Store)
-9. **PayFinder** — Payment discovery and management tool
+### Hexaware Technologies
+
+6. **RapidX** — Four NestJS microservices, JWT authorisation for a 40% security and
+   scalability gain, CI/CD YAML generation service, JMeter testing for 30% throughput.
+7. **Automaton** — Switchable SSO, LDAP and database login with 15% faster login, custom
+   DevOps tool for RPA scripts, 70+ bugs resolved, 20% better RPA efficiency.
+
+### Personal
+
+8. **TLDR-ON** — Chrome/Edge extension summarising LinkedIn posts and articles with the
+   Gemini API; 70% less reading time.
+9. **PayFinder** — Cross-browser salary estimates from 1,000+ public data points.
 
 ## Skills
 
-- **Languages**: TypeScript/JavaScript, Python, C++, Dart, Kotlin, SQL
-- **Frontend**: React, Tailwind CSS, Framer Motion, HTML5/CSS3
-- **Mobile**: React Native, Flutter, Kotlin Multiplatform, Android (Kotlin/Java)
-- **AI/ML**: ONNX Runtime, TensorFlow Lite, Core ML, Computer Vision, Edge Inference, GenAI
-- **Backend/Cloud**: Node.js, Azure, Docker, CI/CD (GitHub Actions), REST APIs
-- **Tools**: Git, VS Code, Postman, Figma, Firebase, Webpack/Vite
+- Languages: TypeScript, JavaScript, Python, C#, C++, Java, SQL
+- Frameworks: React, Angular, React Native, Flutter, NestJS, .NET Core, Tornado, Electron
+- AI/ML: ONNX Runtime, ExecuTorch, MLC LLM, Llama, Gemma, VLM, OpenCV
+- Cloud & DevOps: Azure, AWS, Docker, GitHub Actions, Azure App Services
+- Databases: MongoDB, MariaDB, MySQL, Turso
+- UI & state: Redux Toolkit, MUI, Ant Design, Tailwind CSS, Storybook
+- Auth & security: MSAL, SSO, LDAP, JWT, OAuth2
+- Tools: Swagger, Git, JMeter, Figma MCP, GitHub Copilot
 
-## Site Structure
+Certifications: CEFR Level B1 Business English (Cambridge Assessment English); Python
+Programming (NIIT Chennai).
 
-This is a single-page React app (Vite + Tailwind CSS v4 + Framer Motion) deployed at https://shamkarthik.github.io.
+## Site structure
+
+Single-page React app (Vite + Tailwind CSS v4) at https://shamkarthik.github.io, built as a
+scroll-driven story with a hand-written 2D canvas. No animation library.
 
 ### Pages
-- **`/` (Home)** — Hero section, featured projects, ServiceCards, SkillsSection, Timeline, impact metrics
-- **`/blog`** — Latest Medium articles auto-fetched from RSS feed
-- **`/contact`** — Contact info, resume download, email and LinkedIn links
-- **`/contributions`** — GitHub contribution graph, GitHub stats, recent activity
 
-### Technical Stack
+- `/` — hero, five-chapter story (Sense, Think, Build, Ship, Now), work index, experience,
+  skills, writing, contact
+- `/blog` — latest Medium articles from RSS
+- `/contributions` — GitHub stats and activity
+- `/contact` — redirects to the contact section on the home page
+
+### Technical stack
+
 - React 19 + TypeScript
-- Vite (build tool)
-- Tailwind CSS v4 (utility-first CSS)
-- Framer Motion (animations)
-- React Router (client-side routing)
-- Canvas API (background effects)
-- RSS-to-JSON (Medium feed integration)
+- Vite
+- Tailwind CSS v4
+- React Router (HashRouter)
+- Canvas 2D for the story animation
+- Firebase AI Logic + Gemini Live for the opt-in voice assistant (lazy-loaded)
 
 ## Features
 
-- **Background effects** — Subtle visual enhancements using Canvas API
-- **Dark/Light theme** — Full theme support via `data-theme` attribute on `<html>`.
-- **AI Chat** — WebLLM-powered local AI chat (GPT-2/Phi-3) running entirely in the browser via WebGPU. No server, no API key needed. Sham's personal AI agent with full knowledge of his background.
-- **Animated counters** — Impact metrics animate on scroll.
-- **Responsive** — Works on mobile, tablet, and desktop.
+- Five-chapter scroll story that follows one copper signal line through the work.
+- Dark-only editorial design with Instrument Serif, Inter and JetBrains Mono.
+- Opt-in voice assistant speaking from the facts above; microphone starts only after a click.
+- Reduced-motion support: the canvas is replaced by a static frame.
+- All project text lives in the DOM, so it is crawlable and readable without animation.
 
-## Special Notes
+## Notes
 
-- This is a portfolio site — all content is about Sham Karthik S.
-- The site uses client-side rendering with React Router (HashRouter).
-- Blog content is pulled live from Medium RSS — no caching layer.
-- The chat runs 100% client-side using WebLLM; no data leaves the browser.
+- All content is about Sham Karthik S.
+- Client-side rendering with React Router (HashRouter).
+- Blog content is pulled live from the Medium RSS feed.

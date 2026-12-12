@@ -1,0 +1,349 @@
+#story {
+  position: relative;
+  z-index: 10;
+}
+
+.story-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.act-track {
+  position: relative;
+  height: 185vh;
+}
+
+.act-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 92px 0 48px;
+}
+
+.act-sticky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--color-ink) 0%,
+    rgba(8, 9, 12, 0.92) 30%,
+    rgba(8, 9, 12, 0.55) 48%,
+    transparent 66%
+  );
+}
+
+.act-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding-inline: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.act-copy {
+  max-width: 520px;
+}
+
+.act-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-paper-faint);
+  margin-bottom: 22px;
+}
+
+.act-kicker .k-number {
+  color: var(--color-copper);
+}
+
+.act-kicker .k-rule {
+  width: 36px;
+  height: 1px;
+  background: rgba(237, 231, 218, 0.2);
+}
+
+.act-kicker .k-label {
+  color: var(--color-paper-dim);
+}
+
+.act-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4.4vw, 3.9rem);
+  line-height: 0.97;
+  letter-spacing: -0.02em;
+  color: var(--color-paper);
+  text-wrap: balance;
+}
+
+.act-title em {
+  font-style: italic;
+  color: var(--color-copper);
+}
+
+.act-body {
+  max-width: 47ch;
+  margin-top: 22px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--color-paper-dim);
+}
+
+.act-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+}
+
+.act-stats dt {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--color-paper);
+}
+
+.act-stats dd {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-paper-faint);
+  line-height: 1.4;
+}
+
+.act-projects {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-project {
+  padding: 11px 0;
+  border-top: 1px solid rgba(237, 231, 218, 0.07);
+}
+
+.act-project:last-child {
+  border-bottom: 1px solid rgba(237, 231, 218, 0.07);
+}
+
+.act-project-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+}
+
+.act-project-name span:last-child {
+  color: var(--color-copper);
+}
+
+.act-project > p:not(.act-project-name):not(.act-project-tags) {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-paper-faint);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.act-project-tags {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(110, 106, 98, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.act-note {
+  position: absolute;
+  right: 32px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(109, 106, 99, 0.9);
+}
+
+.act-note::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-copper);
+}
+
+.act-nav {
+  position: fixed;
+  right: 26px;
+  top: 50%;
+  z-index: 40;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.act-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 7px 0 7px 12px;
+  color: var(--color-paper-faint);
+}
+
+.act-nav .an-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.act-nav button:hover .an-label,
+.act-nav button.is-active .an-label {
+  opacity: 1;
+  transform: none;
+}
+
+.act-nav button.is-active {
+  color: var(--color-paper);
+}
+
+.act-nav .an-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(237, 231, 218, 0.25);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.act-nav button.is-active .an-dot {
+  background: var(--color-copper);
+  transform: scale(1.5);
+}
+
+@media (max-width: 1180px) {
+  .act-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .act-track {
+    height: 165vh;
+  }
+  .act-sticky {
+    align-items: flex-end;
+    padding: 84px 0 40px;
+  }
+  .act-sticky::before {
+    background: linear-gradient(
+      to top,
+      var(--color-ink) 0%,
+      rgba(8, 9, 12, 0.94) 42%,
+      rgba(8, 9, 12, 0.4) 68%,
+      transparent 88%
+    );
+  }
+  .act-inner {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-inline: 20px;
+  }
+  .act-copy {
+    max-width: 560px;
+  }
+  .act-title {
+    font-size: clamp(2.1rem, 7.5vw, 2.9rem);
+  }
+  .act-body {
+    margin-top: 16px;
+    font-size: 14.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .act-stats {
+    margin-top: 20px;
+    padding-top: 14px;
+  }
+  .act-stats dt {
+    font-size: 1.4rem;
+  }
+  .act-projects {
+    display: none;
+  }
+  .act-note {
+    display: none;
+  }
+}
+
+@media (max-height: 820px) and (min-width: 901px) {
+  .act-title {
+    font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+  }
+  .act-body {
+    font-size: 14.5px;
+    margin-top: 16px;
+  }
+  .act-project > p:not(.act-project-name):not(.act-project-tags) {
+    -webkit-line-clamp: 1;
+  }
+  .act-project-tags {
+    display: none;
+  }
+  .act-stats {
+    margin-top: 20px;
+    padding-top: 14px;
+  }
+  .act-project {
+    padding: 8px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-nav .an-label {
+    transition: none;
+  }
+}

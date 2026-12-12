@@ -14,7 +14,7 @@ export const experiences: Experience[] = [
   {
     role: "Senior AI/ML Engineer",
     company: "Tiger Analytics",
-    period: "Jan 2023 – Present",
+    period: "Jan 2023 — Present",
     location: "Chennai, India",
     projects: [
       {
@@ -69,7 +69,7 @@ export const experiences: Experience[] = [
   {
     role: "Software Engineer",
     company: "Hexaware Technologies",
-    period: "Jan 2021 – Jan 2023",
+    period: "Jan 2021 — Jan 2023",
     location: "Chennai, India",
     projects: [
       {
