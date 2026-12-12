@@ -241,7 +241,7 @@ export class ThreadRenderer {
     const mobile = this.mobile
     const spacing = h * (mobile ? 0.5 : 0.66)
     const cx = mobile ? w * 0.5 : w * 0.72
-    const anchorY = mobile ? h * 0.3 : h * 0.5
+    const anchorY = mobile ? h * 0.42 : h * 0.5
     const amp = mobile ? w * 0.06 : w * 0.038
     const t = staticFrame ? 0 : this.time
     const base = this.alpha
@@ -330,9 +330,9 @@ export class ThreadRenderer {
 
     /* scenes riding the thread */
     const radius = mobile
-      ? Math.min(w * 0.36, h * 0.19)
+      ? Math.min(w * 0.5, h * 0.22)
       : Math.min(w * 0.185, h * 0.29)
-    const sceneBase = base * (mobile ? 0.72 : 1)
+    const sceneBase = base * (mobile ? 0.6 : 1)
 
     for (let i = 0; i < n; i++) {
       const dist = Math.abs(i - camera)

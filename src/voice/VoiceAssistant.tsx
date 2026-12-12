@@ -62,6 +62,8 @@ export default function VoiceLauncher() {
     if (!configured) return
     if (localStorage.getItem(VOICE_OFF_KEY) === "1") return
     if (sessionStorage.getItem("voice-nudge") === "off") return
+    // Phones get the story copy, not a voice sheet pinned over it.
+    if (!window.matchMedia("(min-width: 901px)").matches) return
     const timer = window.setTimeout(() => setOpen(true), 2500)
     return () => window.clearTimeout(timer)
   }, [configured])

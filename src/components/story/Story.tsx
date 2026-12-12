@@ -61,6 +61,15 @@ export default function Story() {
                 </div>
               ))}
             </dl>
+
+            <ul className="act-mobile-projects">
+              {chapter.projects.slice(0, 2).map((project) => (
+                <li key={project.name}>
+                  <p className="act-project-name">{project.name}</p>
+                  <p>{project.summary}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
