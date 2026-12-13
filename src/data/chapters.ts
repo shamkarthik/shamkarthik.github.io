@@ -151,7 +151,7 @@ export const chapters: Chapter[] = [
     label: "Now",
     headline: { pre: "Senior AI/ML ", em: "Engineer", post: "." },
     body:
-      "At Tiger Analytics I joined in 2023 as a Senior Analyst, moved into ML engineering in 2024, and have led on-device AI delivery as Senior AI/ML Engineer since 2026. Before that, two years at Hexaware building backend and automation platforms. Five years, nine shipped projects, and still the same rule: the demo has to survive production.",
+      "At Tiger Analytics I joined in 2023 as a Senior Analyst, moved into ML engineering in 2024, and have led on-device AI delivery as Senior AI/ML Engineer since 2026. Before that, two years at Hexaware building backend and automation platforms. 5+ years, nine shipped projects, and still the same rule: the demo has to survive production.",
     stats: [
       { value: "5+", label: "years building" },
       { value: "9", label: "projects shipped" },

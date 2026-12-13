@@ -11,7 +11,7 @@ export default function Experience() {
               Experience
             </p>
             <h2 data-reveal style={{ "--reveal-delay": "60ms" } as CSSProperties}>
-              Five years, <em>two teams</em>
+              5+ years, <em>two teams</em>
             </h2>
           </div>
           <p className="mono">Chennai, India · remote-friendly</p>
