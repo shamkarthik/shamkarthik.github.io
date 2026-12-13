@@ -293,7 +293,7 @@ export default function VoiceLauncher() {
                   {live
                     ? micOn
                       ? "Listening. Ask about on-device AI, a project, the stack or availability — in any language."
-                      : "I'm speaking now and the microphone is still off. Tap Enable mic to reply — in English, Tamil, Hindi, German, French, Spanish or any language. You can switch anytime."
+                      : "I'm speaking now and the microphone is still off. Tap Enable mic to reply — in any language: English, Tamil, Hindi, Telugu, Malayalam, Kannada, Bengali or European languages. I'll answer in the way you speak, mixing English naturally for Indian languages. You can switch anytime."
                     : "Press Play intro to hear a short walkthrough. No microphone needed to listen."}
                 </p>
               )}
