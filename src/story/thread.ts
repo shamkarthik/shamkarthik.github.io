@@ -3,7 +3,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
 type RGB = string
-const COPPER: RGB = "209,138,86"
+const COPPER: RGB = "230,162,116"
 const PAPER: RGB = "241,236,226"
 
 interface Track {
@@ -268,7 +268,7 @@ export class ThreadRenderer {
     const step = 0.05
 
     ctx.save()
-    ctx.strokeStyle = rgba(PAPER, 0.1 * base)
+    ctx.strokeStyle = rgba(PAPER, 0.14 * base)
     ctx.lineWidth = 1
     ctx.beginPath()
     let firstPoint = true
@@ -286,16 +286,30 @@ export class ThreadRenderer {
     ctx.restore()
 
     const copper = ctx.createLinearGradient(0, Math.max(0, anchorY - spacing * 2.8), 0, anchorY)
-    copper.addColorStop(0, rgba(COPPER, 0.04))
-    copper.addColorStop(0.55, rgba(COPPER, 0.34))
-    copper.addColorStop(1, rgba(COPPER, 0.95))
+    copper.addColorStop(0, rgba(COPPER, 0.06))
+    copper.addColorStop(0.55, rgba(COPPER, 0.5))
+    copper.addColorStop(1, rgba(COPPER, 1))
 
     /* smooth signal wire: a single copper gradient toward the head */
     ctx.save()
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
+    ctx.strokeStyle = rgba(COPPER, 0.18)
+    ctx.lineWidth = 4.5
+    ctx.beginPath()
+    let glowStarted = false
+    for (let u = uTop; u <= camera; u += step) {
+      const x = pathX(u)
+      const y = pathY(u)
+      if (glowStarted) ctx.lineTo(x, y)
+      else {
+        ctx.moveTo(x, y)
+        glowStarted = true
+      }
+    }
+    ctx.stroke()
     ctx.strokeStyle = copper
-    ctx.lineWidth = 1.4
+    ctx.lineWidth = 1.6
     ctx.beginPath()
     let wireStarted = false
     for (let u = uTop; u <= camera; u += step) {
@@ -352,35 +366,35 @@ export class ThreadRenderer {
       const x = pathX(i)
       const y = pathY(i)
       const lit = camera >= i - 0.25
-      ctx.strokeStyle = rgba(COPPER, lit ? 0.45 : 0.16)
+      ctx.strokeStyle = rgba(COPPER, lit ? 0.62 : 0.22)
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.arc(x, y, 5.5, 0, TAU)
       ctx.stroke()
-      ctx.fillStyle = rgba(lit ? COPPER : PAPER, lit ? 0.9 : 0.28)
+      ctx.fillStyle = rgba(lit ? COPPER : PAPER, lit ? 1 : 0.36)
       ctx.beginPath()
       ctx.arc(x, y, 1.7, 0, TAU)
       ctx.fill()
     }
 
     const hx = pathX(camera)
-    const glowR = 22
+    const glowR = 26
     const glow = ctx.createRadialGradient(hx, anchorY, 0, hx, anchorY, glowR)
-    glow.addColorStop(0, rgba(COPPER, 0.3))
-    glow.addColorStop(0.45, rgba(COPPER, 0.1))
+    glow.addColorStop(0, rgba(COPPER, 0.42))
+    glow.addColorStop(0.45, rgba(COPPER, 0.15))
     glow.addColorStop(1, rgba(COPPER, 0))
     ctx.fillStyle = glow
     ctx.beginPath()
     ctx.arc(hx, anchorY, glowR, 0, TAU)
     ctx.fill()
-    ctx.strokeStyle = rgba(COPPER, 0.55)
+    ctx.strokeStyle = rgba(COPPER, 0.75)
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.arc(hx, anchorY, 5, 0, TAU)
+    ctx.arc(hx, anchorY, 5.5, 0, TAU)
     ctx.stroke()
-    ctx.fillStyle = rgba(PAPER, 0.95)
+    ctx.fillStyle = rgba(PAPER, 1)
     ctx.beginPath()
-    ctx.arc(hx, anchorY, 1.9, 0, TAU)
+    ctx.arc(hx, anchorY, 2.1, 0, TAU)
     ctx.fill()
     ctx.restore()
   }
@@ -393,7 +407,7 @@ export class ThreadRenderer {
     const y = cy - fh / 2
 
     ctx.save()
-    ctx.strokeStyle = rgba(PAPER, 0.16)
+    ctx.strokeStyle = rgba(PAPER, 0.26)
     ctx.lineWidth = 1
     const corner = 16
     ctx.beginPath()
@@ -410,7 +424,7 @@ export class ThreadRenderer {
     ctx.beginPath()
     ctx.rect(x, y, fw, fh)
     ctx.clip()
-    ctx.strokeStyle = rgba(PAPER, 0.05)
+    ctx.strokeStyle = rgba(PAPER, 0.09)
     ctx.beginPath()
     for (let ly = y + 8; ly < y + fh; ly += 11) {
       ctx.moveTo(x, ly)
@@ -419,9 +433,9 @@ export class ThreadRenderer {
     ctx.stroke()
 
     const scan = y + fh * clamp01(p * 1.15)
-    ctx.fillStyle = rgba(COPPER, 0.05)
+    ctx.fillStyle = rgba(COPPER, 0.09)
     ctx.fillRect(x, scan - 26, fw, 26)
-    ctx.fillStyle = rgba(COPPER, 0.7)
+    ctx.fillStyle = rgba(COPPER, 0.85)
     ctx.fillRect(x, scan, fw, 1)
     ctx.restore()
 
@@ -429,7 +443,7 @@ export class ThreadRenderer {
     const eh = r * 0.78
     ctx.save()
     ctx.globalAlpha = a * (0.14 + 0.86 * clamp01(p * 1.2))
-    ctx.strokeStyle = rgba(PAPER, 0.45)
+    ctx.strokeStyle = rgba(PAPER, 0.62)
     ctx.lineWidth = 1.1
     ctx.beginPath()
     ctx.moveTo(cx - ew / 2, cy)
@@ -441,11 +455,11 @@ export class ThreadRenderer {
     ctx.beginPath()
     ctx.arc(cx, cy, r * 0.27, 0, TAU)
     ctx.stroke()
-    ctx.fillStyle = rgba(COPPER, 0.22)
+    ctx.fillStyle = rgba(COPPER, 0.32)
     ctx.beginPath()
     ctx.arc(cx, cy, r * 0.16, 0, TAU)
     ctx.fill()
-    ctx.fillStyle = rgba(PAPER, 0.7)
+    ctx.fillStyle = rgba(PAPER, 0.85)
     ctx.beginPath()
     ctx.arc(cx, cy, r * 0.05, 0, TAU)
     ctx.fill()
@@ -475,7 +489,7 @@ export class ThreadRenderer {
     }
 
     ctx.save()
-    ctx.strokeStyle = rgba(PAPER, 0.13)
+    ctx.strokeStyle = rgba(PAPER, 0.2)
     ctx.lineWidth = 1
     ctx.beginPath()
     for (const [ea, eb] of edges) {
@@ -490,7 +504,7 @@ export class ThreadRenderer {
     nodes.forEach((node, i) => {
       const local = clamp01((lit - i / nodes.length) * 5)
       const pulse = 0.55 + 0.45 * Math.sin(t * 1.6 + i * 1.7)
-      ctx.fillStyle = rgba(COPPER, 0.25 + 0.6 * local * pulse)
+      ctx.fillStyle = rgba(COPPER, 0.3 + 0.62 * local * pulse)
       ctx.beginPath()
       ctx.arc(node.x, node.y, 1.8 + local * 1.4, 0, TAU)
       ctx.fill()
@@ -502,7 +516,7 @@ export class ThreadRenderer {
       }
     })
 
-    ctx.strokeStyle = rgba(COPPER, 0.55)
+    ctx.strokeStyle = rgba(COPPER, 0.7)
     ctx.lineWidth = 1
     for (let k = 0; k < 3; k++) {
       const edge = edges[(Math.floor(t * 0.7) + k * 7) % edges.length]
@@ -529,7 +543,7 @@ export class ThreadRenderer {
 
     ctx.save()
     ctx.globalAlpha = a
-    ctx.strokeStyle = rgba(PAPER, 0.16)
+    ctx.strokeStyle = rgba(PAPER, 0.24)
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.moveTo(cx - r * 0.95, cy - r * 0.55)
@@ -545,8 +559,8 @@ export class ThreadRenderer {
     ctx.beginPath()
     ctx.rect(x - 2, y + ph * (1 - reveal), pw + 4, ph * reveal + 2)
     ctx.clip()
-    ctx.strokeStyle = rgba(COPPER, 0.8)
-    ctx.lineWidth = 1.4
+    ctx.strokeStyle = rgba(COPPER, 0.95)
+    ctx.lineWidth = 1.7
     roundRect(ctx, x, y, pw, ph, pw * 0.16)
     ctx.stroke()
 
@@ -558,22 +572,22 @@ export class ThreadRenderer {
       const bx = x + inset
       const by = y + ph * at
       const bw = pw - inset * 2
-      ctx.fillStyle = rgba(PAPER, 0.09)
+      ctx.fillStyle = rgba(PAPER, 0.13)
       roundRect(ctx, bx, by, bw, ph * 0.17, 3)
       ctx.fill()
-      ctx.fillStyle = rgba(COPPER, i === 0 ? 0.5 : 0.22)
+      ctx.fillStyle = rgba(COPPER, i === 0 ? 0.65 : 0.32)
       roundRect(ctx, bx + 6, by + 7, bw * 0.35, 2.5, 1)
       ctx.fill()
-      ctx.fillStyle = rgba(PAPER, 0.26)
+      ctx.fillStyle = rgba(PAPER, 0.36)
       roundRect(ctx, bx + 6, by + 14, bw * 0.55, 2, 1)
       ctx.fill()
       if (i === 0) {
-        ctx.fillStyle = rgba(COPPER, 0.35)
+        ctx.fillStyle = rgba(COPPER, 0.5)
         roundRect(ctx, x + pw - inset - 22, y + ph * 0.115, 16, 6, 3)
         ctx.fill()
       }
     })
-    ctx.fillStyle = rgba(PAPER, 0.2)
+    ctx.fillStyle = rgba(PAPER, 0.3)
     roundRect(ctx, cx - pw * 0.14, y + ph - 9, pw * 0.28, 2, 1)
     ctx.fill()
     ctx.restore()
@@ -588,7 +602,7 @@ export class ThreadRenderer {
 
     ctx.save()
     ctx.globalAlpha = a
-    ctx.strokeStyle = rgba(PAPER, 0.14)
+    ctx.strokeStyle = rgba(PAPER, 0.22)
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.moveTo(sx, cy)
@@ -596,7 +610,7 @@ export class ThreadRenderer {
     ctx.stroke()
 
     ctx.setLineDash([2, 5])
-    ctx.strokeStyle = rgba(COPPER, 0.25)
+    ctx.strokeStyle = rgba(COPPER, 0.4)
     ctx.beginPath()
     ctx.moveTo(sx, cy)
     ctx.lineTo(sx + span, cy)
@@ -606,11 +620,11 @@ export class ThreadRenderer {
     for (let i = 0; i <= count; i++) {
       const nx = sx + i * gap
       const local = clamp01(p * 1.6 - i * 0.12)
-      ctx.fillStyle = rgba(PAPER, 0.16 + local * 0.55)
+      ctx.fillStyle = rgba(PAPER, 0.22 + local * 0.6)
       ctx.beginPath()
       ctx.arc(nx, cy, 3.2, 0, TAU)
       ctx.fill()
-      ctx.strokeStyle = rgba(COPPER, 0.18 + local * 0.4)
+      ctx.strokeStyle = rgba(COPPER, 0.24 + local * 0.55)
       ctx.beginPath()
       ctx.arc(nx, cy, 9, 0, TAU)
       ctx.stroke()
@@ -632,8 +646,8 @@ export class ThreadRenderer {
     blocks.forEach((bh, i) => {
       const bx = sx + i * (bw * 1.6) + bw * 0.3
       const height = r * 0.16 * bh
-      ctx.fillStyle = rgba(PAPER, 0.05)
-      ctx.strokeStyle = rgba(PAPER, 0.14)
+      ctx.fillStyle = rgba(PAPER, 0.08)
+      ctx.strokeStyle = rgba(PAPER, 0.24)
       ctx.lineWidth = 1
       roundRect(ctx, bx, cy + r * 0.42 - height, bw, height, 2)
       ctx.fill()
@@ -662,7 +676,7 @@ export class ThreadRenderer {
 
     ctx.setLineDash([])
     ctx.globalAlpha = a * clamp01((p - 0.5) * 2) * 0.55
-    ctx.strokeStyle = rgba(PAPER, 0.3)
+    ctx.strokeStyle = rgba(PAPER, 0.45)
     ctx.lineWidth = 1
     for (let i = 0; i < 2; i++) {
       const rr = s * (0.95 + i * 0.28)
