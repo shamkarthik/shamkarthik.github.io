@@ -89,6 +89,7 @@ Email shamkarthik88@gmail.com, connect on LinkedIn, or download the résumé at 
 ## Site and machine-readable files
 
 - Portfolio: https://shamkarthik.github.io/ (client-rendered; this file is the crawler-friendly profile)
+- Plain HTML profile: https://shamkarthik.github.io/profile.html
 - Full profile: https://shamkarthik.github.io/llms-full.txt
 - Robots: https://shamkarthik.github.io/robots.txt
 - Sitemap: https://shamkarthik.github.io/sitemap.xml

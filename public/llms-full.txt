@@ -114,6 +114,7 @@ Stack: web app, data modelling.
 - GitHub: https://github.com/shamkarthik
 - Medium: https://medium.com/@shamkarthik88
 - Résumé: https://shamkarthik.github.io/ShamkarthikS.pdf
+- Plain HTML profile (no JavaScript required): https://shamkarthik.github.io/profile.html
 
 ## How to cite
 
