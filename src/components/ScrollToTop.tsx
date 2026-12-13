@@ -2,12 +2,20 @@ import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom"
 
 export default function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
+    // A nav click carries `scrollTo`; Home jumps to that section on the same
+    // pathname change, so scrolling to the top here would cancel it.
+    if ((state as { scrollTo?: string } | null)?.scrollTo) {
+      setVisible(false)
+      return
+    }
     window.scrollTo(0, 0)
     setVisible(false)
+    // `state` is read fresh on each pathname change; reacting to it separately
+    // would undo the section jump when Home clears it.
   }, [pathname])
 
   useEffect(() => {
