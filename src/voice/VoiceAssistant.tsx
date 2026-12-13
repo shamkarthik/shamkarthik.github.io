@@ -293,7 +293,7 @@ export default function VoiceLauncher() {
                   {live
                     ? micOn
                       ? "Listening. Ask about on-device AI, a project, the stack or availability — in any language."
-                      : "I'm speaking now and the microphone is still off. Tap Enable mic when you want to reply."
+                      : "I'm speaking now and the microphone is still off. Tap Enable mic to reply — in English, Tamil, Hindi or any language. You can switch anytime."
                     : "Press Play intro to hear a short walkthrough. No microphone needed to listen."}
                 </p>
               )}
@@ -317,7 +317,7 @@ export default function VoiceLauncher() {
                   : micReady
                     ? "Speak normally, in any language. Talk over me to interrupt."
                     : live
-                      ? "Intro playing. Enable the mic only when you want to talk."
+                      ? "Intro playing. Enable the mic whenever you want to reply — any language."
                       : "Your microphone only starts when you press Enable mic."}
               </span>
               {!configured ? (
