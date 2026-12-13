@@ -22,8 +22,8 @@ export const experiences: Experience[] = [
     location: "Chennai, India · Hybrid",
     titles: [
       { title: "Senior AI/ML Engineer", period: "Jan 2026 — Present" },
-      { title: "Machine Learning Engineer", period: "Jan 2024 — Mar 2026" },
-      { title: "Senior Analyst", period: "Jan 2023 — Dec 2023" },
+      { title: "Machine Learning Engineer", period: "Jan 2024 — Jan 2026" },
+      { title: "Senior Analyst", period: "Jan 2023 — Jan 2024" },
     ],
     projects: [
       {
@@ -78,11 +78,11 @@ export const experiences: Experience[] = [
   {
     role: "Software Engineer",
     company: "Hexaware Technologies",
-    period: "2021 — Jan 2023",
+    period: "Jan 2021 — Jan 2023",
     location: "Chennai, India",
     titles: [
       { title: "Software Engineer", period: "Jan 2022 — Jan 2023" },
-      { title: "Associate Software Engineer", period: "2021 — Jan 2022" },
+      { title: "Associate Software Engineer", period: "Jan 2021 — Jan 2022" },
     ],
     projects: [
       {

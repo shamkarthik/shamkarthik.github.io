@@ -167,7 +167,7 @@ export const chapters: Chapter[] = [
       {
         name: "Hexaware Technologies",
         summary:
-          "Software Engineer · Jan 2022 – Jan 2023 · Chennai — joined as Associate Software Engineer in 2021 and promoted within the year.",
+          "Software Engineer · Jan 2022 – Jan 2023 · Chennai — joined as Associate Software Engineer in January 2021 and promoted in January 2022.",
         tags: ["NestJS", "Python", "Angular", "Azure", "RPA"],
       },
     ],

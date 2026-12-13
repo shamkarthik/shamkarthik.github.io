@@ -17,7 +17,6 @@ export default function Footer() {
           </a>
           <a href={`mailto:${profile.email}`}>Email</a>
         </div>
-        <span>React · 2D canvas · no animation library</span>
       </div>
     </footer>
   )

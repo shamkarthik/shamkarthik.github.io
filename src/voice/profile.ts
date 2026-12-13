@@ -17,7 +17,7 @@ When you mention a section or a project that lives in a section, call scroll_to_
 
 FACTS
 - Sham Karthik S, Senior AI/ML Engineer at Tiger Analytics, Chennai, India. Open to relocating across Europe. English fluent, Tamil native. Five years and nine shipped projects.
-- Career path: joined Tiger Analytics in January 2023 as a Senior Analyst, promoted to Machine Learning Engineer in January 2024, then Senior AI/ML Engineer in January 2026. Before Tiger, Hexaware Technologies: Associate Software Engineer in 2021, promoted to Software Engineer in January 2022.
+- Career path: joined Tiger Analytics in January 2023 as a Senior Analyst, promoted to Machine Learning Engineer in January 2024, then Senior AI/ML Engineer in January 2026. Before Tiger, Hexaware Technologies: Associate Software Engineer in January 2021, promoted to Software Engineer in January 2022.
 - Focus: AI that runs on the device — computer vision, on-device language models, and cross-platform apps. React Native, Flutter, React, TypeScript, Kotlin, Python, C++, ONNX, ExecuTorch, MLC LLM, OpenCV, Azure, Docker, NestJS.
 - PepIris: fraud photo detection on React Native with computer vision and sensor fusion, 95% accuracy, panorama stitching, 20% performance improvement, C++ TurboModules and VisionCamera.
 - AIGronomist: potato disease classification on-device with Flutter, VLM and ONNX; 100% cloud dependency removed, 95% accuracy, 30% faster responsiveness, 25% faster UI work. Custom FFI and patched camera internals.
