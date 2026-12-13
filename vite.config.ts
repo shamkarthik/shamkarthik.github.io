@@ -10,10 +10,11 @@ export default defineConfig({
     tailwindcss(),
   ],
   base: "/",
-  server: {
-    headers: {
-      "Cross-Origin-Embedder-Policy": "require-corp",
-      "Cross-Origin-Opener-Policy": "same-origin",
-    },
+  preview: {
+    allowedHosts: true,
+  },
+  build: {
+    target: "es2022",
+    cssCodeSplit: true,
   },
 })

@@ -1,61 +1,71 @@
-# portfolio
+# shamkarthik.github.io
 
-Personal portfolio — Sham Karthik S · Senior AI/ML Engineer · Full-Stack Software Engineer
+Portfolio of Sham Karthik S — Senior AI/ML Engineer. A dark editorial single page built
+around one scroll-driven story: a copper signal line that turns into a camera, an inference
+graph, a phone, a deployment pipeline, and finally a monogram.
 
-Built with React 19 + Vite + Tailwind CSS v4.
+React 19 · Vite · Tailwind CSS v4 · Canvas 2D · Firebase AI Logic for the opt-in voice
+assistant. No animation library.
 
-**Live at [shamkarthik.github.io](https://shamkarthik.github.io)**
-
----
-
-## Tech Stack
-
-- **React 19** with React Compiler
-- **Vite 8** + TypeScript
-- **Tailwind CSS v4** + `@tailwindcss/vite` plugin
-- **Framer Motion** — page/section animations
-- **React Router** (HashRouter)
-- **WebLLM** — on-device LLM inference via WebGPU
-- **FormSubmit.co** — free contact form backend
-
-## Pages
-
-| Route | Content |
-|-------|---------|
-| `/` | Hero, What I Do, Experience Timeline, Open Source Projects, Edge AI Capabilities, Skills |
-| `/blog` | Medium RSS feed via rss2json |
-| `/contact` | Contact form + social links |
-| `/contributions` | GitHub stats, language chart, contribution graph, recent activity |
-
-## Features
-
-- 🌓 Dark/Light theme toggle (persisted in localStorage)
-- 🤖 On-device AI chat popup via WebLLM (WebGPU, no server needed)
-- 📊 Animated stat counters (Years Exp, Projects Delivered)
-- 📈 Skill proficiency bars with animated fill
-- 📉 Language distribution bar chart
-- 🏷️ Edge AI capabilities (filterable by category)
-- 📱 Fully responsive (mobile-first)
-
-## Getting Started
+## Scripts
 
 ```bash
 npm install
-npm run dev        # local dev at http://localhost:5173/
-npm run build      # production build → dist/
-npm run preview    # preview build
+npm run dev        # local dev server
+npm run typecheck  # tsc --noEmit
+npm run build      # production build into dist/
+npm run preview    # preview the build
+npm run deploy     # build + gh-pages
 ```
 
-## Test
+## Story
+
+Five chapters, each a sticky full-height act:
+
+1. **Sense** — cameras and computer vision (PepIris, AIGronomist)
+2. **Think** — on-device inference (ONNX, ExecuTorch, MLC, RAG, TLDR-ON)
+3. **Build** — Flutter, React Native, React templates, multi-market dashboards
+4. **Ship** — NestJS microservices, CI/CD, SSO, RPA
+5. **Now** — Tiger Analytics, Hexaware, open source, contact
+
+The canvas is a hand-written 2D renderer (`src/story/thread.ts`): one fixed canvas, progress
+derived from `scrollY` and per-act geometry, a single rAF loop, DPR capped at 1.5, paused
+when off-screen or when the tab is hidden, and a static frame under
+`prefers-reduced-motion`.
+
+## Voice assistant
+
+`src/voice/` adapts the Gemini Live pipeline from LeetVoice: 16 kHz capture worklet →
+PCM16 base64 → Firebase AI Logic `sendAudioRealtime`; 24 kHz playback worklet with a
+~100 ms prebuffer and local barge-in. Audio starts only after a click, and the entry point
+is hidden entirely when Firebase is not configured.
+
+Add the following to `.env.local` (never commit real values):
 
 ```bash
-npx playwright test
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_APPCHECK_SITE_KEY=
 ```
 
-## Deploy
+For localhost App Check, set `VITE_APPCHECK_DEBUG_TOKEN=true` in development. Do not enforce
+App Check on AI Logic itself — the SDK cannot send that header over the Live WebSocket
+handshake.
 
-Push to `master` → GitHub Actions builds and deploys to GitHub Pages via `actions/deploy-pages`.
+## Structure
 
-## License
+```
+src/
+  components/story/   Hero, Story, Act, ActNav, ThreadCanvas
+  components/home/    Work, Experience, Skills, Writing, ContactSection
+  components/         Navbar, Footer, ScrollToTop
+  data/               chapters, site, experience, projects, skills, features
+  pages/              Home, Blog, Contributions
+  story/              thread renderer, reveal hook
+  voice/              config, firebase, audio, liveVoice, profile, UI
+  styles/story.css
+```
 
-MIT
+All content text is in the DOM; the canvas is decorative (`aria-hidden`) and never the only
+place a fact appears.
