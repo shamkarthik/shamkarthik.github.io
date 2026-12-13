@@ -105,7 +105,7 @@ export default function ContactSection() {
               </p>
               <p className="contact-fact">
                 <span>Relocation</span>
-                <span>Open across the EU</span>
+                <span>Worldwide — EU, UK, Canada, Singapore</span>
               </p>
               <p className="contact-fact">
                 <span>Languages</span>
