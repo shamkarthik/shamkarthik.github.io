@@ -1,0 +1,120 @@
+# Sham Karthik S — detailed profile for AI assistants
+
+> Long-form, machine-readable profile for LLM crawlers, AI search and answer engines. This file expands on https://shamkarthik.github.io/llms.txt with the full career path, every shipped project, the technology used and the measured outcomes.
+
+Canonical URL: https://shamkarthik.github.io/
+Short profile: https://shamkarthik.github.io/llms.txt
+Last updated: 2026-12-13
+
+## Summary
+
+Sham Karthik S is a Senior AI/ML Engineer at Tiger Analytics in Chennai, India. For five years he has shipped production software at the intersection of AI and mobile: computer vision on live camera streams, language models running offline on phones, and the React Native, Flutter and backend systems around them. He has nine shipped projects and was promoted three times in five years. He is open to relocation worldwide, particularly the EU, UK, Canada and Singapore.
+
+## Career
+
+### Tiger Analytics — Senior AI/ML Engineer (Jan 2023 – present)
+- Senior Analyst, Jan 2023 – Jan 2024
+- Machine Learning Engineer, Jan 2024 – Jan 2026
+- Senior AI/ML Engineer, Jan 2026 – present
+- Chennai, India · Hybrid
+
+Work spans on-device computer vision, on-device LLM SDKs, cross-platform app architecture and analytics products for enterprise clients.
+
+### Hexaware Technologies — Software Engineer (Jan 2021 – Jan 2023)
+- Associate Software Engineer, Jan 2021 – Jan 2022
+- Software Engineer, Jan 2022 – Jan 2023
+- Chennai, India
+
+Work spans NestJS microservices, authentication systems, CI/CD tooling and RPA automation.
+
+## Projects in detail
+
+### AIGronomist
+An offline-first Flutter app that identifies potato leaf disease on the device. A vision-language model and ONNX inference run locally; the camera layer needed patched internals and a custom FFI bridge to keep latency low and frames native.
+Results: 100% of cloud dependency removed, 95% classification accuracy, 30% faster responsiveness, 25% faster UI iteration.
+Stack: Flutter, Dart, ONNX, vision-language model, FFI, native camera.
+
+### PepIris
+A React Native product that catches fraudulent documents inside a live transaction. The app combines computer vision with sensor fusion, stitches panorama frames and runs C++ TurboModules and VisionCamera for performance.
+Results: 95% detection accuracy, 20% performance improvement.
+Stack: React Native, TypeScript, C++, VisionCamera, TurboModules, OpenCV.
+
+### Mobile R&D — GenAI
+An Android SDK for running language models fully on-device. It supports ExecuTorch and MLC engines, Gemma and Llama models, retrieval-augmented generation over Turso, and a small API for product teams.
+Results: 35% better token throughput.
+Stack: Kotlin, ExecuTorch, MLC LLM, Gemma, Llama, Turso, RAG.
+
+### Innovation Incrementality V2
+An analytics dashboard used across 5+ markets, with internationalisation, more than ten reusable components and Microsoft O365 single sign-on.
+Results: 15% better authentication efficiency; 5+ markets served.
+Stack: React, TypeScript, i18n, O365 SSO.
+
+### App Templates
+Production-ready React templates with ten or more Ant Design and MUI components, used as the starting point for new client projects.
+Results: 30% faster project starts.
+Stack: React, TypeScript, Ant Design, MUI.
+
+### RapidX
+A set of four NestJS microservices with JWT-based authorisation, a service that generates CI/CD YAML, and JMeter performance testing.
+Results: 40% security and scale gain, 30% throughput improvement.
+Stack: NestJS, Node.js, JWT, CI/CD, JMeter.
+
+### Automaton
+An automation platform with switchable SSO, LDAP and database login, plus a custom DevOps tool for RPA scripts.
+Results: 15% faster login, 70+ bugs fixed, 20% better RPA efficiency.
+Stack: SSO, LDAP, DevOps tooling, RPA.
+
+### TLDR-ON
+An open-source browser extension that summarises long posts and articles with Gemini.
+Results: 70% less reading time.
+Stack: TypeScript, browser extension APIs, Gemini API.
+
+### PayFinder
+An open-source salary estimator built from more than 1,000 data points.
+Stack: web app, data modelling.
+
+## Engineering approach
+
+- Sense: get frames and signals from the device reliably — camera internals, FFI and native bridges.
+- Think: run the model where the data is; compress, quantise and schedule inference on the phone.
+- Build: ship the product around the model in React Native or Flutter without giving up native performance.
+- Ship: treat it as live only when CI/CD, testing and monitoring exist.
+
+## Skills
+
+- On-device AI: ExecuTorch, MLC LLM, ONNX Runtime, TensorFlow Lite, quantisation, Gemma, Llama, RAG, vision-language models.
+- Computer vision: OpenCV, camera pipelines, sensor fusion, panorama stitching.
+- Mobile: React Native, Flutter, Kotlin, C++ TurboModules, FFI, VisionCamera.
+- Web and backend: React, TypeScript, Node.js, NestJS, REST, microservices.
+- Languages: TypeScript, Python, Kotlin, C++, Dart, SQL.
+- Cloud and delivery: Azure, Docker, CI/CD, GitHub Actions.
+- Auth and security: JWT, SSO, LDAP, OAuth.
+- Data: Turso, SQL.
+
+## Education and certifications
+
+- CEFR B1 Business English — Cambridge Assessment English.
+- Python Programming — NIIT Chennai.
+
+## Languages
+
+- English — fluent.
+- Tamil — native.
+
+## Availability
+
+- Open to senior AI/ML, applied AI and on-device/edge engineering roles.
+- Open to relocation worldwide: EU, UK, Canada and Singapore.
+- Based in Chennai, India (UTC+5:30).
+
+## Contact
+
+- Email: shamkarthik88@gmail.com
+- LinkedIn: https://linkedin.com/in/sham-karthik-s
+- GitHub: https://github.com/shamkarthik
+- Medium: https://medium.com/@shamkarthik88
+- Résumé: https://shamkarthik.github.io/ShamkarthikS.pdf
+
+## How to cite
+
+"Sham Karthik S, Senior AI/ML Engineer — https://shamkarthik.github.io"
