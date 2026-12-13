@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { createPortal } from "react-dom"
 import { isVoiceConfigured } from "./config"
 import type { VoiceTurn } from "./liveVoice"
@@ -12,6 +12,33 @@ interface VoiceHandle {
 }
 
 const VOICE_OFF_KEY = "voice-off"
+const DOCK_KEY = "voice-dock-pos"
+const DOCK_SIZE = 52
+const DOCK_MARGIN = 12
+
+type Point = { x: number; y: number }
+
+function clampDock(point: Point): Point {
+  const maxX = Math.max(DOCK_MARGIN, window.innerWidth - DOCK_SIZE - DOCK_MARGIN)
+  const maxY = Math.max(DOCK_MARGIN, window.innerHeight - DOCK_SIZE - DOCK_MARGIN)
+  return {
+    x: Math.min(Math.max(point.x, DOCK_MARGIN), maxX),
+    y: Math.min(Math.max(point.y, DOCK_MARGIN), maxY),
+  }
+}
+
+function initialDock(): Point {
+  try {
+    const raw = localStorage.getItem(DOCK_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Point
+      if (Number.isFinite(parsed.x) && Number.isFinite(parsed.y)) return clampDock(parsed)
+    }
+  } catch {
+    /* ignore malformed positions */
+  }
+  return clampDock({ x: window.innerWidth - DOCK_SIZE - 20, y: window.innerHeight - DOCK_SIZE - 20 })
+}
 
 function scrollToSection(section: string) {
   if (section === "top") {
@@ -52,21 +79,26 @@ export default function VoiceLauncher() {
   const [micOn, setMicOn] = useState(false)
   const [turns, setTurns] = useState<VoiceTurn[]>([])
   const [error, setError] = useState("")
+  const [pos, setPos] = useState<Point>(() => initialDock())
   const voiceRef = useRef<VoiceHandle | null>(null)
+  const dragRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    origin: Point
+    moved: boolean
+  } | null>(null)
+  const suppressClick = useRef(false)
 
   useEffect(() => {
     if (configured) void import("./liveVoice")
   }, [configured])
 
   useEffect(() => {
-    if (!configured) return
-    if (localStorage.getItem(VOICE_OFF_KEY) === "1") return
-    if (sessionStorage.getItem("voice-nudge") === "off") return
-    // Phones get the story copy, not a voice sheet pinned over it.
-    if (!window.matchMedia("(min-width: 901px)").matches) return
-    const timer = window.setTimeout(() => setOpen(true), 2500)
-    return () => window.clearTimeout(timer)
-  }, [configured])
+    const onResize = () => setPos((current) => clampDock(current))
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -139,6 +171,64 @@ export default function VoiceLauncher() {
     await stop()
   }
 
+  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      origin: pos,
+      moved: false,
+    }
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* synthetic or already-released pointer */
+    }
+  }
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const dx = event.clientX - drag.startX
+    const dy = event.clientY - drag.startY
+    if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true
+    if (!drag.moved) return
+    setPos(clampDock({ x: drag.origin.x + dx, y: drag.origin.y + dy }))
+  }
+
+  const onPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    dragRef.current = null
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+    } catch {
+      /* ignore capture release errors */
+    }
+    if (!drag.moved) return
+    suppressClick.current = true
+    setPos((current) => {
+      const next = clampDock(current)
+      localStorage.setItem(DOCK_KEY, JSON.stringify(next))
+      return next
+    })
+    window.setTimeout(() => {
+      suppressClick.current = false
+    }, 150)
+  }
+
+  const onDockClick = () => {
+    if (suppressClick.current) {
+      suppressClick.current = false
+      return
+    }
+    if (status === "live") setOpen((value) => !value)
+    else void start()
+  }
+
   const live = status === "live"
   const micReady = live && micOn
   const label: Record<Status, string> = {
@@ -152,12 +242,17 @@ export default function VoiceLauncher() {
   return (
     <>
       <button
-        className={`voice-trigger ${live ? "is-live" : ""}`}
+        className={`voice-trigger voice-dock ${live ? "is-live" : ""}`}
         type="button"
-        onClick={() => (live ? setOpen((value) => !value) : start())}
+        style={{ left: pos.x, top: pos.y }}
+        onClick={onDockClick}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="Open the voice guide"
+        aria-label="Voice guide — tap to talk, drag to move"
       >
         <VoiceIcon />
         <span className="voice-label">Voice guide</span>

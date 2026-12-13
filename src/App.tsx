@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
 import ScrollToTop from "./components/ScrollToTop"
+import VoiceLauncher from "./voice/VoiceAssistant"
 import Home from "./pages/Home"
 
 const Blog = lazy(() => import("./pages/Blog"))
@@ -24,6 +25,7 @@ export default function App() {
         </Suspense>
       </main>
       <ScrollToTop />
+      <VoiceLauncher />
       <Footer />
     </div>
   )

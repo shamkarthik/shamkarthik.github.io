@@ -475,6 +475,37 @@ button {
   color: var(--color-live);
 }
 
+/* Floating dock: tap to talk, drag anywhere on screen. */
+.voice-dock {
+  position: fixed;
+  z-index: 70;
+  width: 52px;
+  height: 52px;
+  background: rgba(12, 14, 19, 0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.voice-dock:active {
+  cursor: grabbing;
+}
+
+.voice-dock .voice-label {
+  top: auto;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, 4px);
+}
+
+.voice-dock:hover .voice-label,
+.voice-dock:focus-visible .voice-label {
+  transform: translate(-50%, 0);
+}
+
 .voice-mark {
   display: block;
   overflow: visible;
@@ -1793,10 +1824,20 @@ button {
 /* ---- contact form ---- */
 
 .contact-form {
+  position: relative;
   max-width: 780px;
   margin-top: 64px;
   padding-top: 32px;
   border-top: 1px solid var(--color-line);
+}
+
+.form-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .form-grid {
@@ -1863,6 +1904,22 @@ button {
 .form-submit:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.form-status {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+.form-status.success {
+  color: var(--color-live);
+}
+
+.form-status.error {
+  color: var(--color-copper-strong);
 }
 
 @media (max-width: 640px) {

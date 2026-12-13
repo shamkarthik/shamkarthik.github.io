@@ -11,8 +11,13 @@ const links = [
   { label: "Résumé", value: "PDF · 103 KB", href: profile.resume },
 ]
 
+const ACCESS_KEY = "40c684aa-1006-45aa-a507-6fba47a05ec7"
+
+type SendState = "idle" | "sending" | "success" | "error"
+
 export default function ContactSection() {
   const [copied, setCopied] = useState(false)
+  const [sendState, setSendState] = useState<SendState>("idle")
   const [form, setForm] = useState({ name: "", email: "", message: "", consent: false })
 
   const copyEmail = async () => {
@@ -25,14 +30,32 @@ export default function ContactSection() {
     }
   }
 
-  const send = (event: FormEvent<HTMLFormElement>) => {
+  const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!form.consent) return
-    const subject = encodeURIComponent(`Portfolio enquiry from ${form.name || "recruiter"}`)
-    const body = encodeURIComponent(
-      `${form.message}\n\n—\n${form.name}\n${form.email}`.trim(),
-    )
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+    if (!form.consent || sendState === "sending") return
+    setSendState("sending")
+
+    const data = new FormData()
+    data.append("access_key", ACCESS_KEY)
+    data.append("name", form.name)
+    data.append("email", form.email)
+    data.append("subject", `Portfolio enquiry from ${form.name || "recruiter"}`)
+    data.append("message", form.message)
+    data.append("botcheck", "")
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: data,
+        headers: { Accept: "application/json" },
+      })
+      const result = (await response.json()) as { success?: boolean }
+      if (!response.ok || !result.success) throw new Error("send failed")
+      setSendState("success")
+      setForm({ name: "", email: "", message: "", consent: false })
+    } catch {
+      setSendState("error")
+    }
   }
 
   return (
@@ -98,6 +121,14 @@ export default function ContactSection() {
 
         <form className="contact-form" onSubmit={send} data-reveal>
           <p className="mono">Or send a note</p>
+          <input
+            type="checkbox"
+            name="botcheck"
+            className="form-hp"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
           <div className="form-grid">
             <label className="field">
               <span>Name</span>
@@ -135,13 +166,24 @@ export default function ContactSection() {
               onChange={(event) => setForm({ ...form, consent: event.target.checked })}
             />
             <span>
-              By sending this you agree to be contacted about the role. Nothing is stored on this site —
-              the message opens in your own email client.
+              By sending this you agree to be contacted about the role. Your message is delivered to my
+              inbox through Web3Forms and I&apos;ll only use it to reply.
             </span>
           </label>
-          <button className="btn btn-primary form-submit" type="submit" disabled={!form.consent}>
-            Send via email
+          <button
+            className="btn btn-primary form-submit"
+            type="submit"
+            disabled={!form.consent || sendState === "sending"}
+          >
+            {sendState === "sending" ? "Sending…" : "Send message"}
           </button>
+          {sendState === "success" || sendState === "error" ? (
+            <p className={`form-status ${sendState}`} role="status" aria-live="polite">
+              {sendState === "success"
+                ? "Thanks — your message is in my inbox. I'll reply by email."
+                : "Something went wrong. Please try again, or email me directly."}
+            </p>
+          ) : null}
         </form>
       </div>
     </section>

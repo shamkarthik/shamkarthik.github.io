@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { navSections, profile } from "../data/site"
-import VoiceLauncher from "../voice/VoiceAssistant"
 
 export default function Navbar() {
   const { pathname } = useLocation()
@@ -62,7 +61,6 @@ export default function Navbar() {
         </div>
 
         <div className="nav-actions">
-          <VoiceLauncher />
           <a className="btn nav-cv" href={profile.resume} download>
             CV
           </a>
