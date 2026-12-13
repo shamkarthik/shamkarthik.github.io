@@ -6,6 +6,8 @@
  * busy), and a fixed 24 kHz output matching the Live API.
  */
 
+import { getAudioContextConstructor, takeUnlockedAudio } from "./unlock"
+
 export const CAPTURE_WORKLET = `
 class AudioCaptureProcessor extends AudioWorkletProcessor {
   constructor() {
@@ -41,7 +43,7 @@ class PCMProcessor extends AudioWorkletProcessor {
     this.currentOffset = 0;
     this.queued = 0;
     this.playing = false;
-    this.prebuffer = 2400;
+    this.prebuffer = Math.max(960, Math.round(sampleRate * 0.12));
     this.port.onmessage = (event) => {
       if (event.data === "interrupt") {
         this.audioQueue = [];
@@ -106,8 +108,8 @@ registerProcessor("pcm-processor", PCMProcessor);
 `
 
 export const CAPTURE_CONSTRAINTS: MediaTrackConstraints = {
-  sampleRate: 16000,
-  channelCount: 1,
+  sampleRate: { ideal: 16000 },
+  channelCount: { ideal: 1 },
   echoCancellation: true,
   noiseSuppression: true,
   autoGainControl: true,
@@ -153,6 +155,133 @@ export function decodeBase64(base64: string): ArrayBuffer {
   return bytes.buffer
 }
 
+/**
+ * Stateful sample-rate converter. Safari/iOS often refuse the requested
+ * AudioContext rate and hand back the hardware rate (44.1 or 48 kHz), so both
+ * capture and playback are converted explicitly instead of trusting the context.
+ */
+export class StreamResampler {
+  private tail = new Float32Array(0)
+  private position = 0
+  private readonly fromRate: number
+  private readonly toRate: number
+
+  constructor(fromRate: number, toRate: number) {
+    this.fromRate = fromRate
+    this.toRate = toRate
+  }
+
+  reset(): void {
+    this.tail = new Float32Array(0)
+    this.position = 0
+  }
+
+  process(input: Float32Array): Float32Array {
+    if (this.fromRate === this.toRate) return input
+
+    const buffer = new Float32Array(this.tail.length + input.length)
+    buffer.set(this.tail)
+    buffer.set(input, this.tail.length)
+
+    const ratio = this.fromRate / this.toRate
+    const output = new Float32Array(Math.max(1, Math.ceil((buffer.length - this.position) / ratio)))
+    let index = 0
+    let position = this.position
+
+    if (ratio > 1) {
+      // Decimation: average each source window so 48 kHz does not alias.
+      while (position + ratio <= buffer.length && index < output.length) {
+        const start = Math.floor(position)
+        const end = Math.min(buffer.length, Math.max(start + 1, Math.floor(position + ratio)))
+        let sum = 0
+        for (let sample = start; sample < end; sample += 1) sum += buffer[sample]
+        output[index++] = sum / (end - start)
+        position += ratio
+      }
+    } else {
+      // Interpolation: cheap linear upsample for 24 kHz -> 44.1/48 kHz.
+      while (position + 1 < buffer.length && index < output.length) {
+        const floor = Math.floor(position)
+        const fraction = position - floor
+        output[index++] = buffer[floor] + (buffer[floor + 1] - buffer[floor]) * fraction
+        position += ratio
+      }
+    }
+
+    const consumed = Math.min(Math.floor(position), buffer.length)
+    this.tail = buffer.slice(consumed)
+    this.position = position - consumed
+    return output.subarray(0, index)
+  }
+}
+
+export function micErrorMessage(error: unknown): string {
+  const name = (error as { name?: string } | null)?.name ?? ""
+  switch (name) {
+    case "NotAllowedError":
+    case "PermissionDeniedError":
+      return "Microphone access is blocked. Allow it in your browser's site settings, then press Enable mic again — or keep listening without a mic."
+    case "NotFoundError":
+    case "DevicesNotFoundError":
+      return "No microphone was found. Connect one and press Enable mic again."
+    case "NotReadableError":
+    case "TrackStartError":
+      return "Your microphone is busy in another app. Close it and press Enable mic again."
+    case "OverconstrainedError":
+    case "ConstraintNotSatisfiedError":
+      return "This browser rejected the microphone settings. Try the latest Chrome, Edge or Safari."
+    case "SecurityError":
+      return "Microphone input needs an https connection. You can still hear the intro."
+    case "AbortError":
+      return "The microphone start was interrupted. Press Enable mic again."
+    case "NotSupportedError":
+      return "This browser can't stream microphone audio. Try the latest Chrome, Edge or Safari."
+    default:
+      return error instanceof Error && error.message
+        ? error.message
+        : "Couldn't start the microphone. Check browser permissions and try again."
+  }
+}
+
+async function openMicrophone(): Promise<MediaStream> {
+  if (!window.isSecureContext) {
+    throw new Error("Microphone input needs an https connection. You can still hear the intro.")
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    const inAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent)
+    throw new Error(
+      inAppBrowser
+        ? "Microphone isn't available in this in-app browser. Open the site in Safari or Chrome."
+        : "This browser can't access the microphone. Try the latest Chrome, Edge or Safari.",
+    )
+  }
+
+  const attempts: MediaStreamConstraints[] = [
+    { audio: CAPTURE_CONSTRAINTS },
+    { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } },
+    { audio: true },
+  ]
+
+  let lastError: unknown
+  for (const constraints of attempts) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints)
+    } catch (error) {
+      lastError = error
+      const name = (error as { name?: string }).name
+      if (
+        name === "NotAllowedError" ||
+        name === "PermissionDeniedError" ||
+        name === "SecurityError" ||
+        name === "NotFoundError"
+      ) {
+        break
+      }
+    }
+  }
+  throw lastError
+}
+
 export async function addWorklet(context: AudioContext, module: string): Promise<void> {
   const url = URL.createObjectURL(new Blob([module], { type: "application/javascript" }))
   try {
@@ -165,38 +294,95 @@ export async function addWorklet(context: AudioContext, module: string): Promise
 export interface AudioGraph {
   playbackContext: AudioContext
   playbackNode: AudioWorkletNode
+  playbackResampler?: StreamResampler
   captureContext?: AudioContext
   captureNode?: AudioWorkletNode
   captureSource?: MediaStreamAudioSourceNode
   mediaStream?: MediaStream
 }
 
+const UNSUPPORTED_AUDIO = "This browser can't play live audio. Try the latest Chrome, Edge or Safari."
+
 /** Output-only graph: the assistant can speak before the visitor enables a mic. */
 export async function createPlaybackGraph(): Promise<AudioGraph> {
-  const playbackContext = new AudioContext({ sampleRate: OUTPUT_SAMPLE_RATE })
-  await playbackContext.resume()
+  const Constructor = getAudioContextConstructor()
+  if (!Constructor) throw new Error(UNSUPPORTED_AUDIO)
+
+  const primed = takeUnlockedAudio()
+  let playbackContext: AudioContext
+  if (primed && primed.state !== "closed") {
+    playbackContext = primed
+  } else {
+    try {
+      playbackContext = new Constructor({ sampleRate: OUTPUT_SAMPLE_RATE })
+    } catch {
+      playbackContext = new Constructor()
+    }
+  }
+
+  if (!playbackContext.audioWorklet) throw new Error(UNSUPPORTED_AUDIO)
+  if (playbackContext.state === "suspended") await playbackContext.resume().catch(() => undefined)
+
   await addWorklet(playbackContext, PLAYBACK_WORKLET)
   const playbackNode = new AudioWorkletNode(playbackContext, "pcm-processor")
   playbackNode.connect(playbackContext.destination)
-  return { playbackContext, playbackNode }
+
+  // iOS suspends audio after calls and route changes; recover when it can.
+  playbackContext.addEventListener("statechange", () => {
+    if (playbackContext.state === "suspended") void playbackContext.resume().catch(() => undefined)
+  })
+
+  return {
+    playbackContext,
+    playbackNode,
+    playbackResampler:
+      playbackContext.sampleRate === OUTPUT_SAMPLE_RATE
+        ? undefined
+        : new StreamResampler(OUTPUT_SAMPLE_RATE, playbackContext.sampleRate),
+  }
+}
+
+/** Send 24 kHz PCM from the Live API at whatever rate the context is running. */
+export function sendPlayback(graph: AudioGraph | null, samples: Float32Array): void {
+  if (!graph) return
+  const chunk = graph.playbackResampler ? graph.playbackResampler.process(samples) : samples
+  if (chunk.length > 0) graph.playbackNode.port.postMessage(chunk)
+}
+
+export function interruptPlayback(graph: AudioGraph | null): void {
+  if (!graph) return
+  graph.playbackResampler?.reset()
+  graph.playbackNode.port.postMessage("interrupt")
 }
 
 /**
  * Capture posts base64 PCM chunks to `onChunk`; playback accepts Float32Array
- * chunks and "interrupt" on the worklet port.
+ * chunks and "interrupt" on the worklet port. Capture reuses the playback
+ * context so Safari does not need a second gesture to resume it.
  */
 export async function startMicrophone(
   graph: AudioGraph,
   onChunk: (base64: string) => void,
   onVoice?: (rms: number) => void,
+  onEnded?: () => void,
 ): Promise<void> {
   if (graph.mediaStream) return
-  const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: CAPTURE_CONSTRAINTS })
+  const mediaStream = await openMicrophone()
 
-  const captureContext = new AudioContext({ sampleRate: INPUT_SAMPLE_RATE })
-  await captureContext.resume()
+  const captureContext = graph.playbackContext
+  if (!captureContext.audioWorklet) {
+    mediaStream.getTracks().forEach((track) => track.stop())
+    throw new Error(UNSUPPORTED_AUDIO)
+  }
+  if (captureContext.state === "suspended") await captureContext.resume().catch(() => undefined)
   await addWorklet(captureContext, CAPTURE_WORKLET)
+
   const captureNode = new AudioWorkletNode(captureContext, "audio-capture-processor")
+  const resampler =
+    captureContext.sampleRate === INPUT_SAMPLE_RATE
+      ? undefined
+      : new StreamResampler(captureContext.sampleRate, INPUT_SAMPLE_RATE)
+
   captureNode.port.onmessage = (event: MessageEvent<{ type: string; data: Float32Array }>) => {
     if (event.data.type !== "audio") return
     const samples = event.data.data
@@ -205,7 +391,8 @@ export async function startMicrophone(
       for (let index = 0; index < samples.length; index += 1) sum += samples[index] * samples[index]
       onVoice(Math.sqrt(sum / Math.max(1, samples.length)))
     }
-    onChunk(arrayBufferToBase64(float32ToPcm16(samples)))
+    const chunk = resampler ? resampler.process(samples) : samples
+    if (chunk.length > 0) onChunk(arrayBufferToBase64(float32ToPcm16(chunk)))
   }
 
   const captureSource = captureContext.createMediaStreamSource(mediaStream)
@@ -217,6 +404,14 @@ export async function startMicrophone(
   silentGain.gain.value = 0
   captureNode.connect(silentGain)
   silentGain.connect(captureContext.destination)
+
+  captureContext.addEventListener("statechange", () => {
+    if (captureContext.state === "suspended") void captureContext.resume().catch(() => undefined)
+  })
+
+  for (const track of mediaStream.getAudioTracks()) {
+    track.addEventListener("ended", () => onEnded?.(), { once: true })
+  }
 
   graph.captureContext = captureContext
   graph.captureNode = captureNode
@@ -230,5 +425,7 @@ export function teardownAudioGraph(graph: AudioGraph | null): void {
   graph.captureNode?.disconnect()
   graph.mediaStream?.getTracks().forEach((track) => track.stop())
   void graph.playbackContext.close()
-  if (graph.captureContext) void graph.captureContext.close()
+  if (graph.captureContext && graph.captureContext !== graph.playbackContext) {
+    void graph.captureContext.close()
+  }
 }

@@ -8,7 +8,10 @@ import {
 import {
   createPlaybackGraph,
   decodeBase64,
+  interruptPlayback,
+  micErrorMessage,
   pcm16ToFloat32,
+  sendPlayback,
   startMicrophone,
   teardownAudioGraph,
   type AudioGraph,
@@ -150,18 +153,32 @@ export class PortfolioVoice {
    * ask the browser for the microphone and start streaming audio upstream.
    */
   async enableMicrophone(): Promise<void> {
-    if (this.closed || !this.audio) throw new Error("Start the intro before enabling the microphone.")
-    await startMicrophone(
-      this.audio,
-      (base64) => {
-        if (!this.session || this.closed || !this.socketOpen) return
-        void this.session
-          .sendAudioRealtime({ mimeType: "audio/pcm;rate=16000", data: base64 })
-          .catch(() => undefined)
-      },
-      (rms) => this.detectBargeIn(rms),
-    )
-    this.callbacks.onMic?.(true)
+    if (this.closed || !this.audio) {
+      this.callbacks.onError("Start the intro first, then enable the microphone.")
+      return
+    }
+    try {
+      await startMicrophone(
+        this.audio,
+        (base64) => {
+          if (!this.session || this.closed || !this.socketOpen) return
+          void this.session
+            .sendAudioRealtime({ mimeType: "audio/pcm;rate=16000", data: base64 })
+            .catch(() => undefined)
+        },
+        (rms) => this.detectBargeIn(rms),
+        () => {
+          this.callbacks.onMic?.(false)
+          if (!this.closed) {
+            this.callbacks.onError("The microphone was disconnected. Press Enable mic to reconnect.")
+          }
+        },
+      )
+      this.callbacks.onMic?.(true)
+    } catch (error) {
+      this.callbacks.onMic?.(false)
+      this.callbacks.onError(micErrorMessage(error))
+    }
   }
 
   /**
@@ -181,7 +198,7 @@ export class PortfolioVoice {
     this.speakingUntil = 0
     this.muteUntil = Date.now() + 600
     this.bargeCooldown = Date.now() + 900
-    this.audio?.playbackNode.port.postMessage("interrupt")
+    interruptPlayback(this.audio)
   }
 
   private flushTranscript(): void {
@@ -227,13 +244,13 @@ export class PortfolioVoice {
               if (Date.now() < this.muteUntil) continue
               this.speakingUntil = Date.now() + 900
               const pcm = pcm16ToFloat32(decodeBase64(inline.data))
-              this.audio?.playbackNode.port.postMessage(pcm)
+              sendPlayback(this.audio, pcm)
             }
           }
 
           if (message.interrupted) {
             this.currentModel = ""
-            this.audio?.playbackNode.port.postMessage("interrupt")
+            interruptPlayback(this.audio)
           }
 
           if (message.turnComplete) this.flushTranscript()

@@ -2,7 +2,7 @@ export const profile = {
   name: "Sham Karthik S",
   role: "Senior AI/ML Engineer",
   location: "Chennai, India",
-  relocation: "Open to relocation across the EU · English fluent",
+  relocation: "Open to relocation worldwide — EU, UK, Canada, Singapore",
   email: "shamkarthik88@gmail.com",
   phone: "",
   resume: "/ShamkarthikS.pdf",

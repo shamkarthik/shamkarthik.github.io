@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
+import { unlockAudio } from "./unlock"
 import { createPortal } from "react-dom"
 import { isVoiceConfigured } from "./config"
 import type { VoiceTurn } from "./liveVoice"
@@ -124,6 +125,7 @@ export default function VoiceLauncher() {
       return
     }
     localStorage.removeItem(VOICE_OFF_KEY)
+    unlockAudio()
     setOpen(true)
     setError("")
     setTurns([])
@@ -152,9 +154,9 @@ export default function VoiceLauncher() {
     setError("")
     try {
       await voiceRef.current.enableMicrophone()
-    } catch {
+    } catch (caught) {
       setMicOn(false)
-      setError("Microphone access was blocked. Allow the microphone in your browser, then tap Enable mic again.")
+      setError(caught instanceof Error ? caught.message : "Microphone access was blocked. Allow it in your browser settings, then tap Enable mic again.")
     }
   }
 

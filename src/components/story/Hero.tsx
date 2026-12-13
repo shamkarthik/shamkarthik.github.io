@@ -21,7 +21,7 @@ export default function Hero() {
         <div>
           <p className="hero-eyebrow">
             <span className="dot" aria-hidden="true" />
-            <span className="hide-sm">Portfolio — 2026</span>
+            <span className="hide-sm">Portfolio — 2026</span>{" "}
             <span className="avail">· {profile.relocation}</span>
           </p>
 
