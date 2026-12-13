@@ -244,7 +244,7 @@ export default function VoiceLauncher() {
   return (
     <>
       <button
-        className={`voice-trigger voice-dock ${live ? "is-live" : ""}`}
+        className={`voice-trigger voice-dock ${live ? "is-live" : ""} ${micOn ? "is-mic" : ""}`}
         type="button"
         style={{ left: pos.x, top: pos.y }}
         onClick={onDockClick}
@@ -254,23 +254,23 @@ export default function VoiceLauncher() {
         onPointerCancel={onPointerUp}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="Voice guide — tap to talk, drag to move"
+        aria-label="Sham's assistant — tap to talk, drag to move"
       >
         <VoiceIcon />
-        <span className="voice-label">Voice guide</span>
+        <span className="voice-label">Ask Sham</span>
       </button>
 
       {open &&
         createPortal(
-          <div className="voice-panel" role="dialog" aria-label="Voice assistant">
+          <div className="voice-panel" role="dialog" aria-label="Sham's assistant">
             <div className="voice-head">
               <span className="voice-title">
                 <span className={`voice-avatar ${live ? "is-live" : ""}`}>
                   <VoiceIcon size={24} />
                 </span>
                 <span className="voice-name">
-                  Voice guide
-                  <span className="voice-sub">{configured ? "Gemini Live" : "Not configured"}</span>
+                  Sham's assistant
+                  <span className="voice-sub">{configured ? "Live voice" : "Offline"}</span>
                 </span>
               </span>
               <span className="voice-controls">
@@ -284,7 +284,7 @@ export default function VoiceLauncher() {
             <div className="voice-body" aria-live="polite">
               {!configured && !error && (
                 <p className="voice-hint">
-                  The live voice guide is offline in this build. Add the Firebase keys from{" "}
+                  The assistant is offline in this build. Add the Firebase keys from{" "}
                   <code>.env.example</code> to switch it on.
                 </p>
               )}

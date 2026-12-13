@@ -481,16 +481,77 @@ button {
   z-index: 70;
   width: 52px;
   height: 52px;
-  background: rgba(12, 14, 19, 0.94);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  border-color: rgba(209, 138, 86, 0.6);
+  background:
+    radial-gradient(circle at 50% 40%, rgba(209, 138, 86, 0.32), rgba(12, 14, 19, 0.96) 70%);
+  box-shadow:
+    0 0 0 1px rgba(209, 138, 86, 0.22),
+    0 0 20px rgba(209, 138, 86, 0.26),
+    0 10px 30px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(10px);
   cursor: grab;
   touch-action: none;
   user-select: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  animation: dock-breathe 3.6s ease-in-out infinite;
+}
+
+/* Ripple rings keep expanding so the orb reads as alive, not decoration. */
+.voice-dock::before,
+.voice-dock::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid rgba(209, 138, 86, 0.4);
+  pointer-events: none;
+  animation: dock-ripple 3.6s ease-out infinite;
+}
+
+.voice-dock::after {
+  animation-delay: 1.8s;
+}
+
+.voice-dock .voice-icon {
+  color: var(--color-paper);
+}
+
+.voice-dock:hover {
+  border-color: rgba(230, 162, 116, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(209, 138, 86, 0.3),
+    0 0 30px rgba(209, 138, 86, 0.34),
+    0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .voice-dock:active {
   cursor: grabbing;
+}
+
+.voice-dock.is-live {
+  border-color: rgba(126, 224, 168, 0.8);
+  box-shadow:
+    0 0 0 1px rgba(126, 224, 168, 0.28),
+    0 0 28px rgba(126, 224, 168, 0.36),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: dock-beat 1.6s ease-in-out infinite;
+}
+
+.voice-dock.is-live::before,
+.voice-dock.is-live::after {
+  border-color: rgba(126, 224, 168, 0.5);
+  animation-duration: 1.6s;
+}
+
+.voice-dock.is-live::after {
+  animation-delay: 0.8s;
+}
+
+.voice-dock.is-mic {
+  box-shadow:
+    0 0 0 1px rgba(126, 224, 168, 0.4),
+    0 0 38px rgba(126, 224, 168, 0.5),
+    0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 .voice-dock .voice-label {
@@ -504,6 +565,67 @@ button {
 .voice-dock:hover .voice-label,
 .voice-dock:focus-visible .voice-label {
   transform: translate(-50%, 0);
+}
+
+@keyframes dock-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(209, 138, 86, 0.18),
+      0 0 16px rgba(209, 138, 86, 0.2),
+      0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(209, 138, 86, 0.32),
+      0 0 28px rgba(209, 138, 86, 0.34),
+      0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes dock-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.07);
+  }
+  20% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.04);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dock-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-dock,
+  .voice-dock::before,
+  .voice-dock::after,
+  .voice-dock.is-live,
+  .voice-dock.is-live::before,
+  .voice-dock.is-live::after {
+    animation: none;
+  }
 }
 
 .voice-mark {
