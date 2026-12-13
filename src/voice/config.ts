@@ -13,7 +13,7 @@ export function isVoiceConfigured(): boolean {
 
 export const liveModel = import.meta.env.VITE_GEMINI_LIVE_MODEL || "gemini-3.8-live"
 export const fallbackModel = "gemini-3.8-live"
-export const voiceName = import.meta.env.VITE_GEMINI_VOICE || "Kore"
+export const voiceName = import.meta.env.VITE_GEMINI_VOICE || "Achird"
 export const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY
 
 // Debug tokens are development-only. Reading the env var only in DEV lets the
