@@ -49,9 +49,10 @@ VITE_FIREBASE_APP_ID=
 VITE_FIREBASE_APPCHECK_SITE_KEY=
 ```
 
-For localhost App Check, set `VITE_APPCHECK_DEBUG_TOKEN=true` in development. Do not enforce
-App Check on AI Logic itself — the SDK cannot send that header over the Live WebSocket
-handshake.
+App Check is enforced for Firebase AI Logic, and Live models use replay protection, so the AI
+client requests limited-use App Check tokens (`useLimitedUseAppCheckTokens: true`). Register
+the production domain on the reCAPTCHA Enterprise key. For localhost, set
+`VITE_APPCHECK_DEBUG_TOKEN=true` in development.
 
 ## Structure
 

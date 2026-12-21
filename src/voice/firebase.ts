@@ -31,6 +31,7 @@ export function getFirebaseAI(): AI {
     }
   }
 
-  cached = getAI(app, { backend: new GoogleAIBackend() })
+  // Live models use App Check replay protection, which only accepts limited-use tokens.
+  cached = getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true })
   return cached
 }
